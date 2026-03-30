@@ -1,11 +1,12 @@
 site_name: Faust Progressive Web Applications
 site_description: A repository of Faust Progressive Web Applications.
-copyright: Copyright &copy; 2024-2025 <a href="https://www.grame.fr">Grame-CNCM</a>
+copyright: Copyright &copy; 2024-2026 <a href="https://www.grame.fr">Grame-CNCM</a>
 
 nav:
     - Home: index.md 
     - GameLAN: gamelan/index.md
     - SmartFaust: smartfaust/index.md
+    - Rumori: rumori/index.md
    
 theme: 
   name: mkdocs
