@@ -2,7 +2,7 @@
 
 ## Politique de confidentialité 
 
-Cette application pour smartphone est un instrument de musique. Elle ne collecte aucune donnée personnelle d'aucune sorte. L'entrée microphone est uniquement utilisée pour la production sonore en temps réel ; aucun enregistrement audio n'est jamais collecté ni transmis.
+Ces applications pour smartphone sont des instruments de musique. Elles ne collectent aucune donnée personnelle d'aucune sorte. L'entrée microphone est uniquement utilisée pour la production sonore en temps réel ; aucun enregistrement audio n'est jamais collecté ni transmis.
     
 ## Applications 
 
