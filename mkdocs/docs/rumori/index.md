@@ -12,7 +12,7 @@ Ce projet est un hommage direct au manifeste L'Art des bruits (1913) de l'artist
 
 #### 7 applications, 7 paysages sonores
 
-Dans le sillage de ces inventions, nos applications explorent la mince frontière entre le bruit et la musique. Elles s'inspirent des sonorités brutes, des résonances mécaniques, du travail de la voix et des paysages sonores naturels. C'est pourquoi chaque application porte le nom d'un bruit spécifique (machines d'ateliers, murmure d'un ruisseau...).
+Dans le sillage de ces inventions, nos applications explorent la mince frontière entre le bruit et la musique. Elles s'inspirent des sonorités brutes, des résonances mécaniques, du travail de la voix et des paysages sonores naturels. C'est pourquoi chaque application porte le nom d'un bruit spécifique (siffleur, bourdonneur, bulleur...).
 
 Rumori pose une question fondamentale, héritée du début du XXe siècle : qu'est-ce que la musique, et comment le bruit peut-il devenir musical ?
 
