@@ -3,11 +3,11 @@
 
 # The docs/CNAME file has to be restored since it is erased by the build process
 build:
-	cd mkdocs && mkdocs build
+	cd mkdocs && python3 -m mkdocs build
 	git checkout docs/CNAME
 
 serve:
-	cd mkdocs && mkdocs serve
+	cd mkdocs && python3 -m mkdocs serve
 	
 install:
 	pip install mkdocs
