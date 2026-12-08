@@ -4,8 +4,10 @@
 const FAUST_DSP_VOICES = 0;
 // Set to true if the DSP has an effect
 const FAUST_DSP_HAS_EFFECT = false;
+// Set to true by faust2wasm -pwa, whose page imports faust-pwa.js
+const FAUST_DSP_PWA = true;
 
-const CACHE_NAME = "sfIter_20251015-2153"; // Cache name with versioning
+const CACHE_NAME = "sfIter_20261208-1606"; // Cache name with versioning
 
 /**
  * List of essential resources required for the **Mono DSP** version of the application.
@@ -17,6 +19,7 @@ const CACHE_NAME = "sfIter_20251015-2153"; // Cache name with versioning
 const MONO_RESOURCES = [
     "./index.html",
     "./index.js",
+    ...(FAUST_DSP_PWA ? ["./faust-pwa.js"] : []),
     "./create-node.js",
     "./faust-ui/index.js",
     "./faust-ui/index.css",
@@ -62,11 +65,9 @@ serviceWorkerGlobalScope.addEventListener("install", (event) => {
     event.waitUntil((async () => {
         const cache = await caches.open(CACHE_NAME);
         const resources = (FAUST_DSP_VOICES && FAUST_DSP_HAS_EFFECT) ? POLY_EFFECT_RESOURCES : (FAUST_DSP_VOICES ? POLY_RESOURCES : MONO_RESOURCES);
-        try {
-            return cache.addAll(resources);
-        } catch (error) {
-            console.error("Failed to cache resources during install:", error);
-        }
+        // One resource that fails to load fails the install: a worker that
+        // cannot serve the app offline must not take over from the network
+        await cache.addAll(resources);
     })());
 });
 

@@ -1,1 +1,1 @@
-export * from "@shren/faust-ui";
+export * from "@grame/faust-ui";

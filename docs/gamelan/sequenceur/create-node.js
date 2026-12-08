@@ -11,12 +11,62 @@
  */
 
 /**
+ * The URL of a file generated next to this module.
+ *
+ * Resolved against this module rather than the page, which is the same for
+ * a page next to it and lets a page elsewhere use it: the remote control in
+ * `remote/` plays the DSP generated at the top.
+ *
+ * @param {string} path - Relative to this module.
+ * @returns {string}
+ */
+const asset = (path) => new URL(path, import.meta.url).href;
+
+/**
+ * Compile a standalone `.wasm` asset into a WebAssembly module.
+ *
+ * `WebAssembly.compileStreaming(fetch(url))` is preferred because it lets the
+ * browser compile while bytes are still downloading, but it is strict about the
+ * response being a real wasm response, notably `Content-Type: application/wasm`.
+ * Standalone/PWA deployments often go through static file servers or service
+ * worker caches that preserve or invent a generic MIME type such as
+ * `application/octet-stream`. Some iOS Safari/PWA versions then reject the
+ * streaming path even though the bytes are valid wasm.
+ *
+ * The ArrayBuffer fallback compiles the same bytes after download and does not
+ * depend on the HTTP MIME type, making generated PWAs more tolerant of hosting
+ * and cache configuration.
+ *
+ * @param {string} url - Relative URL of the wasm asset to compile.
+ * @returns {Promise<WebAssembly.Module>} Compiled WebAssembly module.
+ */
+const compileWasmModule = async (url) => {
+    const response = await fetch(url);
+    if (WebAssembly.compileStreaming) {
+        try {
+            return await WebAssembly.compileStreaming(Promise.resolve(response.clone()));
+        } catch (error) {
+            console.warn(`compileStreaming failed for ${url}, falling back to ArrayBuffer compilation.`, error);
+        }
+    }
+    return WebAssembly.compile(await response.arrayBuffer());
+};
+
+/**
  * Creates a Faust audio node for use in the Web Audio API.
+ *
+ * AudioWorklet is the primary backend. When it fails and the caller did not
+ * explicitly request ScriptProcessor mode, creation is retried with
+ * ScriptProcessorNode. This fallback is especially useful for iOS standalone
+ * PWAs, where the page can load and the AudioContext can resume while
+ * AudioWorklet processing still fails or stays silent on some OS/browser
+ * combinations.
  *
  * @param {AudioContext} audioContext - The Web Audio API AudioContext to which the Faust audio node will be connected.
  * @param {string} [dspName] - The name of the DSP to be loaded.
  * @param {number} [voices] - The number of voices to be used for polyphonic DSPs.
  * @param {boolean} [sp] - Whether to create a ScriptProcessorNode instead of an AudioWorkletNode.
+ * @param {number} [bufferSize] - ScriptProcessorNode buffer size, ignored by AudioWorkletNode.
  * @returns {Promise<{ faustNode: FaustNode | null; dspMeta: FaustDspMeta }>} - An object containing the Faust audio node and the DSP metadata.
  */
 const createFaustNode = async (audioContext, dspName = "template", voices = 0, sp = false, bufferSize = 512) => {
@@ -28,10 +78,10 @@ const createFaustNode = async (audioContext, dspName = "template", voices = 0, s
 
     // Load DSP metadata from JSON
     /** @type {FaustDspMeta} */
-    const dspMeta = await (await fetch("./dsp-meta.json")).json();
+    const dspMeta = await (await fetch(asset("./dsp-meta.json"))).json();
 
     // Compile the DSP module from WebAssembly binary data
-    const dspModule = await WebAssembly.compileStreaming(await fetch("./dsp-module.wasm"));
+    const dspModule = await compileWasmModule(asset("./dsp-module.wasm"));
 
     // Create an object representing Faust DSP with metadata and module
     /** @type {FaustDspDistribution} */
@@ -44,35 +94,51 @@ const createFaustNode = async (audioContext, dspName = "template", voices = 0, s
     if (voices > 0) {
 
         // Try to load optional mixer and effect modules
-        faustDsp.mixerModule = await WebAssembly.compileStreaming(await fetch("./mixer-module.wasm"));
+        faustDsp.mixerModule = await compileWasmModule(asset("./mixer-module.wasm"));
 
         if (FAUST_DSP_HAS_EFFECT) {
-            faustDsp.effectMeta = await (await fetch("./effect-meta.json")).json();
-            faustDsp.effectModule = await WebAssembly.compileStreaming(await fetch("./effect-module.wasm"));
+            faustDsp.effectMeta = await (await fetch(asset("./effect-meta.json"))).json();
+            faustDsp.effectModule = await compileWasmModule(asset("./effect-module.wasm"));
         }
 
-        // Create a polyphonic Faust audio node
+        // Keep both backends behind the same closure so fallback recreates the
+        // exact same DSP distribution with only the backend flag changed.
         const generator = new FaustPolyDspGenerator();
-        faustNode = await generator.createNode(
-            audioContext,
-            voices,
-            dspName,
-            { module: faustDsp.dspModule, json: JSON.stringify(faustDsp.dspMeta), soundfiles: {} },
-            faustDsp.mixerModule,
-            faustDsp.effectModule ? { module: faustDsp.effectModule, json: JSON.stringify(faustDsp.effectMeta), soundfiles: {} } : undefined,
-            sp,
-            bufferSize
-        );
+        const createPolyNode = (useScriptProcessor) => generator.createNode(
+                audioContext,
+                voices,
+                dspName,
+                { module: faustDsp.dspModule, json: JSON.stringify(faustDsp.dspMeta), soundfiles: {} },
+                faustDsp.mixerModule,
+                faustDsp.effectModule ? { module: faustDsp.effectModule, json: JSON.stringify(faustDsp.effectMeta), soundfiles: {} } : undefined,
+                useScriptProcessor,
+                bufferSize
+            );
+        try {
+            faustNode = await createPolyNode(sp);
+        } catch (error) {
+            if (sp) throw error;
+            console.warn("AudioWorklet creation failed, retrying with ScriptProcessorNode.", error);
+            faustNode = await createPolyNode(true);
+        }
     } else {
-        // Create a standard Faust audio node
+        // Keep both backends behind the same closure so fallback recreates the
+        // exact same DSP distribution with only the backend flag changed.
         const generator = new FaustMonoDspGenerator();
-        faustNode = await generator.createNode(
-            audioContext,
-            dspName,
-            { module: faustDsp.dspModule, json: JSON.stringify(faustDsp.dspMeta), soundfiles: {} },
-            sp,
-            bufferSize
-        );
+        const createMonoNode = (useScriptProcessor) => generator.createNode(
+                audioContext,
+                dspName,
+                { module: faustDsp.dspModule, json: JSON.stringify(faustDsp.dspMeta), soundfiles: {} },
+                useScriptProcessor,
+                bufferSize
+            );
+        try {
+            faustNode = await createMonoNode(sp);
+        } catch (error) {
+            if (sp) throw error;
+            console.warn("AudioWorklet creation failed, retrying with ScriptProcessorNode.", error);
+            faustNode = await createMonoNode(true);
+        }
     }
 
     // Return an object with the Faust audio node and the DSP metadata
@@ -113,7 +179,8 @@ async function connectToAudioInput(audioContext, id, faustNode, oldInputStreamNo
 /**
  * Creates a Faust UI for a Faust audio node.
  * 
- * @param {FaustAudioWorkletNode} faustNode 
+ * @param {FaustAudioWorkletNode} faustNode
+ * @returns {Promise<import("./faust-ui/index").FaustUI>} the UI, rendered in a container appended to divFaustUI
  */
 async function createFaustUI(divFaustUI, faustNode) {
     const { FaustUI } = await import("./faust-ui/index.js");
@@ -134,42 +201,71 @@ async function createFaustUI(divFaustUI, faustNode) {
     });
     faustUI.paramChangeByUI = (path, value) => faustNode.setParamValue(path, value);
     faustNode.setOutputParamHandler((path, value) => faustUI.paramChangeByDSP(path, value));
+    faustNode.setInputParamHandler((path, value) => faustUI.paramChangeByDSP(path, value));
     $container.style.minWidth = `${faustUI.minWidth}px`;
     $container.style.minHeight = `${faustUI.minHeight}px`;
     faustUI.resize();
+    return faustUI;
 };
 
 /**
  * Request permission to use motion and orientation sensors.
+ *
+ * iOS (13 and later) only shows its permission prompt while a user activation
+ * is current, and what counts as current has changed between iOS versions:
+ * after an `await`, the request is granted a prompt on some versions and
+ * rejected with `NotAllowedError` on others. So call this first in a
+ * `touchend`, `click` or `keydown` handler, before anything is awaited, and
+ * await only its result. For the same reason both requests are made here
+ * synchronously, rather than the second after the first has been answered:
+ * iOS asks once for both (Motion & Orientation Access) and answers the second
+ * from the same decision.
+ *
+ * @returns {Promise<"granted" | "denied" | "prompt" | "not-required">} the
+ * outcome: "prompt" when the request failed without an answer (typically no
+ * user activation), so that it can be made again on the next gesture;
+ * "not-required" where the browser has no such permission (Android, desktop).
  */
-async function requestPermissions() {
-
-    // Explicitly request permission on iOS before calling startSensors()
-    if (typeof window.DeviceMotionEvent !== "undefined" && typeof window.DeviceMotionEvent.requestPermission === "function") {
-        try {
-            const permissionState = await window.DeviceMotionEvent.requestPermission();
-            if (permissionState !== "granted") {
-                console.warn("Motion sensor permission denied.");
-            } else {
-                console.log("Motion sensor permission granted.");
+function requestPermissions() {
+    // Chrome (Android too) answers "denied" rather than throwing when there
+    // is no user activation, for instance on the touchend that ends a scroll:
+    // that is no answer either. Where navigator.userActivation is missing
+    // (iOS before 16.4), a request without activation throws.
+    const active = navigator.userActivation ? navigator.userActivation.isActive : true;
+    /**
+     * @param {any} EventClass - DeviceMotionEvent or DeviceOrientationEvent
+     * @param {string} name - For the console
+     * @returns {Promise<string> | null}
+     */
+    const request = (EventClass, name) => {
+        if (typeof EventClass === "undefined" || typeof EventClass.requestPermission !== "function") return null;
+        // The executor runs synchronously: the request is made now, and a
+        // synchronous throw becomes a rejection
+        return new Promise((resolve) => resolve(EventClass.requestPermission())).then(
+            (state) => {
+                if (state === "granted") {
+                    console.log(`${name} sensor permission granted.`);
+                } else if (!active) {
+                    console.warn(`${name} sensor permission not asked: no user activation.`);
+                    return "prompt";
+                } else {
+                    console.warn(`${name} sensor permission denied.`);
+                }
+                return state;
+            },
+            (error) => {
+                console.error(`Error requesting ${name.toLowerCase()} sensor permission:`, error);
+                return "prompt";
             }
-        } catch (error) {
-            console.error("Error requesting motion sensor permission:", error);
-        }
-    }
-
-    if (typeof window.DeviceOrientationEvent !== "undefined" && typeof window.DeviceOrientationEvent.requestPermission === "function") {
-        try {
-            const permissionState = await window.DeviceOrientationEvent.requestPermission();
-            if (permissionState !== "granted") {
-                console.warn("Orientation sensor permission denied.");
-            } else {
-                console.log("Orientation sensor permission granted.");
-            }
-        } catch (error) {
-            console.error("Error requesting orientation sensor permission:", error);
-        }
-    }
+        );
+    };
+    const requests = [
+        request(window.DeviceMotionEvent, "Motion"),
+        request(window.DeviceOrientationEvent, "Orientation"),
+    ].filter((r) => r !== null);
+    if (requests.length === 0) return Promise.resolve("not-required");
+    return Promise.all(requests).then((states) =>
+        states.includes("denied") ? "denied" : states.includes("prompt") ? "prompt" : "granted");
 }
 
 /**
@@ -182,10 +278,12 @@ class Key2Midi {
         z: "PREV", x: "NEXT", c: "VELDOWN", v: "VELUP"
     };
 
-    constructor({ keyMap = Key2Midi.KEY_MAP, offset = 60, velocity = 100, handler = console.log } = {}) {
+    constructor({ keyMap = Key2Midi.KEY_MAP, offset = 60, velocity = 100, channel = 1, handler = console.log } = {}) {
         this.keyMap = keyMap;
         this.offset = offset;
         this.velocity = velocity;
+        // MIDI channel the notes are sent on, 1..16
+        this.channel = channel;
         this.velMap = [20, 40, 60, 80, 100, 127];
         this.handler = handler;
         this.pressed = {};
@@ -200,6 +298,9 @@ class Key2Midi {
     }
 
     stop() {
+        // Release the notes still held first: their keyup would come to no
+        // listener, and they would sound on (a page hidden mid-note)
+        for (const key of Object.keys(this.pressed)) this.release(key);
         window.removeEventListener("keydown", this.onKeyDown);
         window.removeEventListener("keyup", this.onKeyUp);
     }
@@ -207,12 +308,17 @@ class Key2Midi {
     onKeyDown(e) {
         const key = e.key.toLowerCase();
         if (this.pressed[key]) return;
-        this.pressed[key] = true;
+        // Keep the channel of the note on: its note off goes to the same one,
+        // even if the channel was changed while the key was held
+        const channel = (this.channel - 1) & 0xf;
+        this.pressed[key] = { channel };
 
         const val = this.keyMap[key];
         if (typeof val === "number") {
             const note = val + this.offset;
-            this.handler([0x90, note, this.velocity]);
+            // And its pitch: the octave may change before the key is released
+            this.pressed[key].note = note;
+            this.handler([0x90 | channel, note, this.velocity]);
         } else if (val === "PREV") {
             this.offset -= 1;
         } else if (val === "NEXT") {
@@ -227,13 +333,18 @@ class Key2Midi {
     }
 
     onKeyUp(e) {
-        const key = e.key.toLowerCase();
-        const val = this.keyMap[key];
-        if (typeof val === "number") {
-            const note = val + this.offset;
-            this.handler([0x80, note, this.velocity]);
-        }
+        this.release(e.key.toLowerCase());
+    }
+
+    /**
+     * The note off of a held key, at the pitch and on the channel of its
+     * note on.
+     * @param {string} key
+     */
+    release(key) {
+        const held = this.pressed[key];
         delete this.pressed[key];
+        if (held && held.note !== undefined) this.handler([0x80 | held.channel, held.note, this.velocity]);
     }
 }
 
@@ -241,10 +352,11 @@ class Key2Midi {
  * Creates a Key2Midi instance.
  * 
  * @param {function} handler - The function to handle MIDI messages.
+ * @param {number} [channel] - The MIDI channel the notes are sent on, 1..16.
  * @returns {Key2Midi} - The Key2Midi instance.
  */
-function createKey2MIDI(handler) {
-    return new Key2Midi({ handler: handler });
+function createKey2MIDI(handler, channel = 1) {
+    return new Key2Midi({ handler: handler, channel: channel });
 }
 
 // Export the functions

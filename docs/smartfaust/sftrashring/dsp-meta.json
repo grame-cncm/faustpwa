@@ -1,16 +1,17 @@
 {
     "name": "sfTrashRing",
     "filename": "sfTrashRing.dsp",
-    "version": "2.81.10",
-    "compile_options": "-lang wasm-i -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
+    "version": "2.95.5",
+    "compile_options": "-lang wasm-i -fpga-mem-th 4 -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
     "include_pathnames": [
+        "/faust/user/inc0",
+        "/share/faust",
         "/share/faust",
         "/usr/local/share/faust",
         "/usr/share/faust",
         "."
     ],
-    "size": 132,
-    "code": "CDa3",
+    "size": 128,
     "inputs": 1,
     "outputs": 2,
     "meta": [
@@ -27,10 +28,19 @@
             "filename": "sfTrashRing.dsp"
         },
         {
-            "filters_lib_lowpass0_highpass1": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
+            "filters_lib__tanhalf_author": "Julius O. Smith III"
+        },
+        {
+            "filters_lib__tanhalf_license": "MIT"
         },
         {
             "filters_lib_lowpass0_highpass1_author": "Julius O. Smith III"
+        },
+        {
+            "filters_lib_lowpass0_highpass1_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
+        },
+        {
+            "filters_lib_lowpass0_highpass1_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_lowpass_author": "Julius O. Smith III"
@@ -39,19 +49,10 @@
             "filters_lib_lowpass_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_lowpass_license": "MIT-style STK-4.3 license"
+            "filters_lib_lowpass_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_name": "Faust Filters Library"
-        },
-        {
-            "filters_lib_tf1_author": "Julius O. Smith III"
-        },
-        {
-            "filters_lib_tf1_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_tf1_license": "MIT-style STK-4.3 license"
         },
         {
             "filters_lib_tf1s_author": "Julius O. Smith III"
@@ -60,10 +61,10 @@
             "filters_lib_tf1s_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_tf1s_license": "MIT-style STK-4.3 license"
+            "filters_lib_tf1s_license": "LicenseRef-STK-4.3"
         },
         {
-            "filters_lib_version": "1.7.1"
+            "filters_lib_version": "1.13.7"
         },
         {
             "library_path0": "/usr/local/share/faust/stdfaust.lib"
@@ -93,13 +94,13 @@
             "maths_lib_copyright": "GRAME"
         },
         {
-            "maths_lib_license": "LGPL with exception"
+            "maths_lib_license": "LicenseRef-LGPL-2.1-or-later-with-Faust-exception"
         },
         {
             "maths_lib_name": "Faust Math Library"
         },
         {
-            "maths_lib_version": "2.9.0"
+            "maths_lib_version": "2.9.6"
         },
         {
             "name": "sfTrashRing"
@@ -108,22 +109,22 @@
             "oscillators_lib_name": "Faust Oscillator Library"
         },
         {
-            "oscillators_lib_version": "1.6.0"
+            "oscillators_lib_version": "1.9.6"
         },
         {
             "platform_lib_name": "Generic Platform Library"
         },
         {
-            "platform_lib_version": "1.3.0"
+            "platform_lib_version": "1.3.2"
         },
         {
-            "signals_lib_name": "Faust Signal Routing Library"
+            "signals_lib_name": "Faust Routing Library"
         },
         {
-            "signals_lib_version": "1.6.0"
+            "signals_lib_version": "1.8.3"
         },
         {
-            "version": "2.81.10"
+            "version": "2.96.0"
         }
     ],
     "ui": [
@@ -141,7 +142,7 @@
                             "varname": "fCheckbox0",
                             "shortname": "ON_OFF",
                             "address": "/sfTrashRing/sfTrashRing/ON_OFF",
-                            "index": 0
+                            "index": 108
                         },
                         {
                             "type": "vslider",
@@ -149,7 +150,7 @@
                             "varname": "fVslider0",
                             "shortname": "Volume",
                             "address": "/sfTrashRing/sfTrashRing/Volume",
-                            "index": 60,
+                            "index": 88,
                             "init": 1,
                             "min": 0,
                             "max": 2,
@@ -164,10 +165,10 @@
                         {
                             "type": "hslider",
                             "label": "dry_wet",
-                            "varname": "fHslider1",
+                            "varname": "fHslider0",
                             "shortname": "dry_wet",
                             "address": "/sfTrashRing/sfTrashRing_parameter_s_/dry_wet",
-                            "index": 72,
+                            "index": 28,
                             "meta": [
                                 {
                                     "acc": "1 0 -10 0 10"
@@ -187,10 +188,10 @@
                         {
                             "type": "hslider",
                             "label": "freq",
-                            "varname": "fHslider2",
+                            "varname": "fHslider1",
                             "shortname": "freq",
                             "address": "/sfTrashRing/sfTrashRing_parameter_s_/freq",
-                            "index": 96,
+                            "index": 40,
                             "meta": [
                                 {
                                     "acc": "0 0 -10 0 10"
@@ -210,10 +211,10 @@
                         {
                             "type": "hslider",
                             "label": "gain",
-                            "varname": "fHslider0",
+                            "varname": "fHslider2",
                             "shortname": "gain",
                             "address": "/sfTrashRing/sfTrashRing_parameter_s_/gain",
-                            "index": 40,
+                            "index": 76,
                             "meta": [
                                 {
                                     "acc": "2 1 -10 0 10"

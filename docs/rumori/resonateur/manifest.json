@@ -1,8 +1,8 @@
 {
-  "name": "Faust resonateur2as",
-  "short_name": "resonateur2as",
+  "name": "Faust resonateur",
+  "short_name": "resonateur",
   "start_url": "./index.html",
-  "description": "Progressive Web App for resonateur2as",
+  "description": "Progressive Web App for resonateur",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#000000",

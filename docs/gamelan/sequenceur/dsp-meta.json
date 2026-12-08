@@ -1,16 +1,17 @@
 {
     "name": "sequenceur",
     "filename": "sequenceur.dsp",
-    "version": "2.81.10",
-    "compile_options": "-lang wasm-i -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
+    "version": "2.95.5",
+    "compile_options": "-lang wasm-i -fpga-mem-th 4 -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
     "include_pathnames": [
+        "/faust/user/inc0",
+        "/share/faust",
         "/share/faust",
         "/usr/local/share/faust",
         "/usr/share/faust",
         "."
     ],
     "size": 336,
-    "code": "iEvd",
     "inputs": 0,
     "outputs": 2,
     "meta": [
@@ -24,7 +25,7 @@
             "basics_lib_pulse_countup_loop_author": "Vince"
         },
         {
-            "basics_lib_version": "1.22.0"
+            "basics_lib_version": "1.23.10"
         },
         {
             "compile_options": "-single -scal -e ../sequenceur.dsp -o sequenceur.dsp"
@@ -54,13 +55,13 @@
             "maths_lib_copyright": "GRAME"
         },
         {
-            "maths_lib_license": "LGPL with exception"
+            "maths_lib_license": "LicenseRef-LGPL-2.1-or-later-with-Faust-exception"
         },
         {
             "maths_lib_name": "Faust Math Library"
         },
         {
-            "maths_lib_version": "2.9.0"
+            "maths_lib_version": "2.9.6"
         },
         {
             "name": "sequenceur"
@@ -69,19 +70,19 @@
             "platform_lib_name": "Generic Platform Library"
         },
         {
-            "platform_lib_version": "1.3.0"
+            "platform_lib_version": "1.3.2"
         },
         {
-            "signals_lib_name": "Faust Signal Routing Library"
+            "signals_lib_name": "Faust Routing Library"
         },
         {
-            "signals_lib_version": "1.6.0"
+            "signals_lib_version": "1.8.3"
         },
         {
             "soundfiles": "https://raw.githubusercontent.com/grame-cncm/GameLAN/master/sequenceur"
         },
         {
-            "version": "2.81.10"
+            "version": "2.96.0"
         }
     ],
     "ui": [

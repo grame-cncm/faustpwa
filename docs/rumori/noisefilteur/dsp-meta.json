@@ -1,16 +1,17 @@
 {
     "name": "noise filteur",
     "filename": "noisefilteur.dsp",
-    "version": "2.79.3",
-    "compile_options": "-lang wasm-i -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
+    "version": "2.95.5",
+    "compile_options": "-lang wasm-i -fpga-mem-th 4 -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
     "include_pathnames": [
+        "/faust/user/inc0",
+        "/share/faust",
         "/share/faust",
         "/usr/local/share/faust",
         "/usr/share/faust",
         "."
     ],
-    "size": 1847748,
-    "code": "lD0f",
+    "size": 1847780,
     "inputs": 0,
     "outputs": 2,
     "meta": [
@@ -21,7 +22,7 @@
             "basics_lib_name": "Faust Basic Element Library"
         },
         {
-            "basics_lib_version": "1.22.0"
+            "basics_lib_version": "1.23.10"
         },
         {
             "compile_options": "-single -scal -e ../noisefilteur.dsp -o noisefilteur.dsp"
@@ -30,34 +31,19 @@
             "delays_lib_name": "Faust Delay Library"
         },
         {
-            "delays_lib_version": "1.2.0"
+            "delays_lib_version": "1.3.4"
         },
         {
             "filename": "noisefilteur.dsp"
         },
         {
-            "filters_lib_fir_author": "Julius O. Smith III"
-        },
-        {
-            "filters_lib_fir_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_fir_license": "MIT-style STK-4.3 license"
-        },
-        {
-            "filters_lib_iir_author": "Julius O. Smith III"
-        },
-        {
-            "filters_lib_iir_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_iir_license": "MIT-style STK-4.3 license"
-        },
-        {
-            "filters_lib_lowpass0_highpass1": "MIT-style STK-4.3 license"
-        },
-        {
             "filters_lib_lowpass0_highpass1_author": "Julius O. Smith III"
+        },
+        {
+            "filters_lib_lowpass0_highpass1_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
+        },
+        {
+            "filters_lib_lowpass0_highpass1_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_lowpass_author": "Julius O. Smith III"
@@ -66,31 +52,22 @@
             "filters_lib_lowpass_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_lowpass_license": "MIT-style STK-4.3 license"
+            "filters_lib_lowpass_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_name": "Faust Filters Library"
         },
         {
-            "filters_lib_tf2_author": "Julius O. Smith III"
+            "filters_lib_svf_author": "Oleg Nesterov"
         },
         {
-            "filters_lib_tf2_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
+            "filters_lib_svf_copyright": "Copyright (C) 2020 Oleg Nesterov <oleg@redhat.com>"
         },
         {
-            "filters_lib_tf2_license": "MIT-style STK-4.3 license"
+            "filters_lib_svf_license": "LicenseRef-STK-4.3"
         },
         {
-            "filters_lib_tf2s_author": "Julius O. Smith III"
-        },
-        {
-            "filters_lib_tf2s_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_tf2s_license": "MIT-style STK-4.3 license"
-        },
-        {
-            "filters_lib_version": "1.7.1"
+            "filters_lib_version": "1.13.7"
         },
         {
             "library_path0": "/usr/local/share/faust/stdfaust.lib"
@@ -99,7 +76,10 @@
             "library_path1": "/usr/local/share/faust/noises.lib"
         },
         {
-            "library_path10": "/usr/local/share/faust/routes.lib"
+            "library_path10": "/usr/local/share/faust/oscillators.lib"
+        },
+        {
+            "library_path11": "/usr/local/share/faust/delays.lib"
         },
         {
             "library_path2": "/usr/local/share/faust/filters.lib"
@@ -111,19 +91,19 @@
             "library_path4": "/usr/local/share/faust/maths.lib"
         },
         {
-            "library_path5": "/usr/local/share/faust/platform.lib"
+            "library_path5": "/usr/local/share/faust/signals.lib"
         },
         {
-            "library_path6": "/usr/local/share/faust/reverbs.lib"
+            "library_path6": "/usr/local/share/faust/routes.lib"
         },
         {
-            "library_path7": "/usr/local/share/faust/misceffects.lib"
+            "library_path7": "/usr/local/share/faust/reverbs.lib"
         },
         {
-            "library_path8": "/usr/local/share/faust/oscillators.lib"
+            "library_path8": "/usr/local/share/faust/misceffects.lib"
         },
         {
-            "library_path9": "/usr/local/share/faust/delays.lib"
+            "library_path9": "/usr/local/share/faust/platform.lib"
         },
         {
             "maths_lib_author": "GRAME"
@@ -132,25 +112,25 @@
             "maths_lib_copyright": "GRAME"
         },
         {
-            "maths_lib_license": "LGPL with exception"
+            "maths_lib_license": "LicenseRef-LGPL-2.1-or-later-with-Faust-exception"
         },
         {
             "maths_lib_name": "Faust Math Library"
         },
         {
-            "maths_lib_version": "2.9.0"
+            "maths_lib_version": "2.9.6"
         },
         {
             "misceffects_lib_cubicnl_author": "Julius O. Smith III"
         },
         {
-            "misceffects_lib_cubicnl_license": "STK-4.3"
+            "misceffects_lib_cubicnl_license": "LicenseRef-STK-4.3"
         },
         {
             "misceffects_lib_name": "Misc Effects Library"
         },
         {
-            "misceffects_lib_version": "2.5.2"
+            "misceffects_lib_version": "2.7.5"
         },
         {
             "name": "noise filteur"
@@ -159,40 +139,46 @@
             "noises_lib_name": "Faust Noise Generator Library"
         },
         {
-            "noises_lib_version": "1.5.0"
+            "noises_lib_version": "1.9.3"
         },
         {
             "oscillators_lib_name": "Faust Oscillator Library"
         },
         {
-            "oscillators_lib_version": "1.7.0"
+            "oscillators_lib_version": "1.9.6"
         },
         {
             "platform_lib_name": "Generic Platform Library"
         },
         {
-            "platform_lib_version": "1.3.0"
+            "platform_lib_version": "1.3.2"
         },
         {
             "reverbs_lib_kb_rom_rev1_author": "Luca Spanedda"
         },
         {
-            "reverbs_lib_kb_rom_rev1_license": "GPL-3.0"
+            "reverbs_lib_kb_rom_rev1_license": "GPL-3.0-only"
         },
         {
             "reverbs_lib_name": "Faust Reverb Library"
         },
         {
-            "reverbs_lib_version": "1.5.1"
+            "reverbs_lib_version": "1.6.2"
         },
         {
             "routes_lib_name": "Faust Signal Routing Library"
         },
         {
-            "routes_lib_version": "1.3.0"
+            "routes_lib_version": "1.4.1"
         },
         {
-            "version": "2.85.5"
+            "signals_lib_name": "Faust Routing Library"
+        },
+        {
+            "signals_lib_version": "1.8.3"
+        },
+        {
+            "version": "2.96.0"
         }
     ],
     "ui": [
@@ -206,15 +192,15 @@
                     "varname": "fCheckbox0",
                     "shortname": "ON",
                     "address": "/noise_filteur/ON",
-                    "index": 524296
+                    "index": 524368
                 },
                 {
                     "type": "hslider",
                     "label": "Volume",
-                    "varname": "fHslider1",
+                    "varname": "fHslider2",
                     "shortname": "Volume",
                     "address": "/noise_filteur/Volume",
-                    "index": 524332,
+                    "index": 524396,
                     "meta": [
                         {
                             "acc": "1 0 -10 0 10"
@@ -231,10 +217,10 @@
                 {
                     "type": "hslider",
                     "label": "frequence de coupure passe bas",
-                    "varname": "fHslider2",
+                    "varname": "fHslider1",
                     "shortname": "frequence_de_coupure_passe_bas",
                     "address": "/noise_filteur/frequence_de_coupure_passe_bas",
-                    "index": 524380,
+                    "index": 524316,
                     "meta": [
                         {
                             "acc": "0 0 -10 0 10"

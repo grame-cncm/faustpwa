@@ -1,16 +1,17 @@
 {
     "name": "sfSiren",
     "filename": "sfSiren.dsp",
-    "version": "2.81.10",
-    "compile_options": "-lang wasm-i -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
+    "version": "2.95.5",
+    "compile_options": "-lang wasm-i -fpga-mem-th 4 -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
     "include_pathnames": [
+        "/faust/user/inc0",
+        "/share/faust",
         "/share/faust",
         "/usr/local/share/faust",
         "/usr/share/faust",
         "."
     ],
-    "size": 262328,
-    "code": "8Ju+",
+    "size": 262312,
     "inputs": 0,
     "outputs": 2,
     "meta": [
@@ -21,7 +22,7 @@
             "basics_lib_name": "Faust Basic Element Library"
         },
         {
-            "basics_lib_version": "1.22.0"
+            "basics_lib_version": "1.23.10"
         },
         {
             "compile_options": "-single -scal -e ../sfSiren.dsp -o sfSiren.dsp"
@@ -33,10 +34,19 @@
             "filename": "sfSiren.dsp"
         },
         {
-            "filters_lib_lowpass0_highpass1": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
+            "filters_lib__tanhalf_author": "Julius O. Smith III"
+        },
+        {
+            "filters_lib__tanhalf_license": "MIT"
         },
         {
             "filters_lib_lowpass0_highpass1_author": "Julius O. Smith III"
+        },
+        {
+            "filters_lib_lowpass0_highpass1_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
+        },
+        {
+            "filters_lib_lowpass0_highpass1_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_lowpass_author": "Julius O. Smith III"
@@ -45,19 +55,10 @@
             "filters_lib_lowpass_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_lowpass_license": "MIT-style STK-4.3 license"
+            "filters_lib_lowpass_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_name": "Faust Filters Library"
-        },
-        {
-            "filters_lib_tf1_author": "Julius O. Smith III"
-        },
-        {
-            "filters_lib_tf1_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_tf1_license": "MIT-style STK-4.3 license"
         },
         {
             "filters_lib_tf1s_author": "Julius O. Smith III"
@@ -66,10 +67,10 @@
             "filters_lib_tf1s_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_tf1s_license": "MIT-style STK-4.3 license"
+            "filters_lib_tf1s_license": "LicenseRef-STK-4.3"
         },
         {
-            "filters_lib_version": "1.7.1"
+            "filters_lib_version": "1.13.7"
         },
         {
             "library_path0": "/usr/local/share/faust/stdfaust.lib"
@@ -102,13 +103,13 @@
             "maths_lib_copyright": "GRAME"
         },
         {
-            "maths_lib_license": "LGPL with exception"
+            "maths_lib_license": "LicenseRef-LGPL-2.1-or-later-with-Faust-exception"
         },
         {
             "maths_lib_name": "Faust Math Library"
         },
         {
-            "maths_lib_version": "2.9.0"
+            "maths_lib_version": "2.9.6"
         },
         {
             "name": "sfSiren"
@@ -117,22 +118,22 @@
             "oscillators_lib_name": "Faust Oscillator Library"
         },
         {
-            "oscillators_lib_version": "1.6.0"
+            "oscillators_lib_version": "1.9.6"
         },
         {
             "platform_lib_name": "Generic Platform Library"
         },
         {
-            "platform_lib_version": "1.3.0"
+            "platform_lib_version": "1.3.2"
         },
         {
-            "signals_lib_name": "Faust Signal Routing Library"
+            "signals_lib_name": "Faust Routing Library"
         },
         {
-            "signals_lib_version": "1.6.0"
+            "signals_lib_version": "1.8.3"
         },
         {
-            "version": "2.81.10"
+            "version": "2.96.0"
         }
     ],
     "ui": [
@@ -150,7 +151,7 @@
                             "varname": "fCheckbox0",
                             "shortname": "ON_OFF",
                             "address": "/sfSiren/sfSiren/ON_OFF",
-                            "index": 262220
+                            "index": 262276
                         }
                     ]
                 },
@@ -161,10 +162,10 @@
                         {
                             "type": "hslider",
                             "label": "freq",
-                            "varname": "fHslider2",
+                            "varname": "fHslider1",
                             "shortname": "freq",
                             "address": "/sfSiren/sfSiren_parameter_s_/freq",
-                            "index": 262236,
+                            "index": 262196,
                             "meta": [
                                 {
                                     "acc": "0 0 -10 0 10"
@@ -184,10 +185,10 @@
                         {
                             "type": "hslider",
                             "label": "freqmod",
-                            "varname": "fHslider4",
+                            "varname": "fHslider3",
                             "shortname": "freqmod",
                             "address": "/sfSiren/sfSiren_parameter_s_/freqmod",
-                            "index": 262276,
+                            "index": 262236,
                             "meta": [
                                 {
                                     "acc": "1 1 -10 0 10"
@@ -207,10 +208,10 @@
                         {
                             "type": "hslider",
                             "label": "harmoni",
-                            "varname": "fHslider3",
+                            "varname": "fHslider2",
                             "shortname": "harmoni",
                             "address": "/sfSiren/sfSiren_parameter_s_/harmoni",
-                            "index": 262256,
+                            "index": 262208,
                             "meta": [
                                 {
                                     "acc": "0 1 -10 0 10"
@@ -233,7 +234,7 @@
                             "varname": "fHslider0",
                             "shortname": "high_cut",
                             "address": "/sfSiren/sfSiren_parameter_s_/high_cut",
-                            "index": 262180,
+                            "index": 262184,
                             "meta": [
                                 {
                                     "acc": "2 0 -10 0 10"
@@ -253,10 +254,10 @@
                         {
                             "type": "hslider",
                             "label": "vol",
-                            "varname": "fHslider1",
+                            "varname": "fHslider4",
                             "shortname": "vol",
                             "address": "/sfSiren/sfSiren_parameter_s_/vol",
-                            "index": 262200,
+                            "index": 262264,
                             "meta": [
                                 {
                                     "acc": "0 1 -10 0 10"
