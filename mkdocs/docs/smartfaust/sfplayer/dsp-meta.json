@@ -1,16 +1,17 @@
 {
     "name": "sfPlayer",
     "filename": "sfPlayer.dsp",
-    "version": "2.81.10",
-    "compile_options": "-lang wasm-i -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
+    "version": "2.95.5",
+    "compile_options": "-lang wasm-i -fpga-mem-th 4 -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
     "include_pathnames": [
+        "/faust/user/inc0",
+        "/share/faust",
         "/share/faust",
         "/usr/local/share/faust",
         "/usr/share/faust",
         "."
     ],
-    "size": 1041244,
-    "code": "OAc0ATQ5Hw==",
+    "size": 648060,
     "inputs": 0,
     "outputs": 2,
     "meta": [
@@ -18,7 +19,7 @@
             "analyzers_lib_name": "Faust Analyzer Library"
         },
         {
-            "analyzers_lib_version": "1.3.0"
+            "analyzers_lib_version": "1.6.5"
         },
         {
             "author": "Christophe Lebreton, Stéphane Letz"
@@ -27,7 +28,7 @@
             "basics_lib_name": "Faust Basic Element Library"
         },
         {
-            "basics_lib_version": "1.22.0"
+            "basics_lib_version": "1.23.10"
         },
         {
             "compile_options": "-single -scal -e ../sfPlayer.dsp -o sfPlayer.dsp"
@@ -36,13 +37,22 @@
             "copyright": "SmartFaust - GRAME(c)2013-2025"
         },
         {
+            "delays_lib_fdelay1s_deprecated": "use de.delay/de.fdelay with an explicit size; the 1s..43s names are power-of-two sample counts, not seconds"
+        },
+        {
             "delays_lib_name": "Faust Delay Library"
         },
         {
-            "delays_lib_version": "1.2.0"
+            "delays_lib_version": "1.3.4"
         },
         {
             "filename": "sfPlayer.dsp"
+        },
+        {
+            "filters_lib__tanhalf_author": "Julius O. Smith III"
+        },
+        {
+            "filters_lib__tanhalf_license": "MIT"
         },
         {
             "filters_lib_allpass_comb_author": "Julius O. Smith III"
@@ -51,7 +61,7 @@
             "filters_lib_allpass_comb_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_allpass_comb_license": "MIT-style STK-4.3 license"
+            "filters_lib_allpass_comb_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_dcblockerat_author": "Julius O. Smith III"
@@ -60,31 +70,16 @@
             "filters_lib_dcblockerat_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_dcblockerat_license": "MIT-style STK-4.3 license"
-        },
-        {
-            "filters_lib_fir_author": "Julius O. Smith III"
-        },
-        {
-            "filters_lib_fir_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_fir_license": "MIT-style STK-4.3 license"
-        },
-        {
-            "filters_lib_iir_author": "Julius O. Smith III"
-        },
-        {
-            "filters_lib_iir_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_iir_license": "MIT-style STK-4.3 license"
-        },
-        {
-            "filters_lib_lowpass0_highpass1": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
+            "filters_lib_dcblockerat_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_lowpass0_highpass1_author": "Julius O. Smith III"
+        },
+        {
+            "filters_lib_lowpass0_highpass1_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
+        },
+        {
+            "filters_lib_lowpass0_highpass1_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_lowpass_author": "Julius O. Smith III"
@@ -93,7 +88,7 @@
             "filters_lib_lowpass_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_lowpass_license": "MIT-style STK-4.3 license"
+            "filters_lib_lowpass_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_name": "Faust Filters Library"
@@ -111,10 +106,10 @@
             "filters_lib_peak_eq_cq_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_peak_eq_cq_license": "MIT-style STK-4.3 license"
+            "filters_lib_peak_eq_cq_license": "LicenseRef-STK-4.3"
         },
         {
-            "filters_lib_peak_eq_license": "MIT-style STK-4.3 license"
+            "filters_lib_peak_eq_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_pole_author": "Julius O. Smith III"
@@ -123,16 +118,7 @@
             "filters_lib_pole_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_pole_license": "MIT-style STK-4.3 license"
-        },
-        {
-            "filters_lib_tf1_author": "Julius O. Smith III"
-        },
-        {
-            "filters_lib_tf1_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_tf1_license": "MIT-style STK-4.3 license"
+            "filters_lib_pole_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_tf1s_author": "Julius O. Smith III"
@@ -141,16 +127,7 @@
             "filters_lib_tf1s_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_tf1s_license": "MIT-style STK-4.3 license"
-        },
-        {
-            "filters_lib_tf2_author": "Julius O. Smith III"
-        },
-        {
-            "filters_lib_tf2_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_tf2_license": "MIT-style STK-4.3 license"
+            "filters_lib_tf1s_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_tf2s_author": "Julius O. Smith III"
@@ -159,10 +136,10 @@
             "filters_lib_tf2s_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_tf2s_license": "MIT-style STK-4.3 license"
+            "filters_lib_tf2s_license": "LicenseRef-STK-4.3"
         },
         {
-            "filters_lib_version": "1.7.1"
+            "filters_lib_version": "1.13.7"
         },
         {
             "filters_lib_zero_author": "Julius O. Smith III"
@@ -171,7 +148,7 @@
             "filters_lib_zero_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_zero_license": "MIT-style STK-4.3 license"
+            "filters_lib_zero_license": "LicenseRef-STK-4.3"
         },
         {
             "library_path0": "/usr/local/share/faust/stdfaust.lib"
@@ -180,22 +157,25 @@
             "library_path1": "/Users/letz/Developpements/smartfaust/src/sfPlayer/sample_player_v0.1a.dsp"
         },
         {
-            "library_path10": "/usr/local/share/faust/analyzers.lib"
+            "library_path10": "/usr/local/share/faust/motion.lib"
         },
         {
-            "library_path11": "/usr/local/share/faust/basics.lib"
+            "library_path11": "/usr/local/share/faust/analyzers.lib"
         },
         {
-            "library_path12": "/usr/local/share/faust/vaeffects.lib"
+            "library_path12": "/usr/local/share/faust/basics.lib"
         },
         {
-            "library_path13": "/usr/local/share/faust/delays.lib"
+            "library_path13": "/usr/local/share/faust/vaeffects.lib"
         },
         {
-            "library_path14": "/usr/local/share/faust/reverbs.lib"
+            "library_path14": "/usr/local/share/faust/delays.lib"
         },
         {
-            "library_path15": "/usr/local/share/faust/routes.lib"
+            "library_path15": "/usr/local/share/faust/reverbs.lib"
+        },
+        {
+            "library_path16": "/usr/local/share/faust/routes.lib"
         },
         {
             "library_path2": "/Users/letz/Developpements/smartfaust/src/sfPlayer/sample_v0.1.lib"
@@ -231,13 +211,19 @@
             "maths_lib_copyright": "GRAME"
         },
         {
-            "maths_lib_license": "LGPL with exception"
+            "maths_lib_license": "LicenseRef-LGPL-2.1-or-later-with-Faust-exception"
         },
         {
             "maths_lib_name": "Faust Math Library"
         },
         {
-            "maths_lib_version": "2.9.0"
+            "maths_lib_version": "2.9.6"
+        },
+        {
+            "motion_lib_name": "Faust Motion Library"
+        },
+        {
+            "motion_lib_version": "0.10.3"
         },
         {
             "name": "sfPlayer"
@@ -246,13 +232,13 @@
             "platform_lib_name": "Generic Platform Library"
         },
         {
-            "platform_lib_version": "1.3.0"
+            "platform_lib_version": "1.3.2"
         },
         {
             "reverbs_lib_name": "Faust Reverb Library"
         },
         {
-            "reverbs_lib_version": "1.4.0"
+            "reverbs_lib_version": "1.6.2"
         },
         {
             "routes_lib_hadamard_author": "Remy Muller, revised by Romain Michon"
@@ -261,7 +247,7 @@
             "routes_lib_name": "Faust Signal Routing Library"
         },
         {
-            "routes_lib_version": "1.2.0"
+            "routes_lib_version": "1.4.1"
         },
         {
             "sample_player_v0_1a_dsp_author": "Christophe Lebreton"
@@ -339,19 +325,19 @@
             "sampler_pitch_shifter2_v0_1_dsp_version": "1.1"
         },
         {
-            "signals_lib_name": "Faust Signal Routing Library"
+            "signals_lib_name": "Faust Routing Library"
         },
         {
-            "signals_lib_version": "1.6.0"
+            "signals_lib_version": "1.8.3"
         },
         {
             "vaeffects_lib_name": "Faust Virtual Analog Filter Effect Library"
         },
         {
-            "vaeffects_lib_version": "1.4.0"
+            "vaeffects_lib_version": "1.7.2"
         },
         {
-            "version": "2.81.10"
+            "version": "2.96.0"
         }
     ],
     "ui": [
@@ -369,7 +355,7 @@
                             "varname": "fVslider0",
                             "shortname": "acc_x",
                             "address": "/sfPlayer/select_your_sample_1_to_10/acc_x",
-                            "index": 131264,
+                            "index": 65728,
                             "meta": [
                                 {
                                     "acc": "0 0 -10 0 10"
@@ -392,7 +378,7 @@
                             "varname": "fVslider1",
                             "shortname": "acc_y",
                             "address": "/sfPlayer/select_your_sample_1_to_10/acc_y",
-                            "index": 131288,
+                            "index": 65752,
                             "meta": [
                                 {
                                     "acc": "1 0 -10 0 10"
@@ -415,7 +401,7 @@
                             "varname": "fVslider2",
                             "shortname": "acc_z",
                             "address": "/sfPlayer/select_your_sample_1_to_10/acc_z",
-                            "index": 131308,
+                            "index": 65772,
                             "meta": [
                                 {
                                     "acc": "2 0 -10 0 10"
@@ -442,7 +428,7 @@
                                     "varname": "fEntry0",
                                     "shortname": "Select_Sample",
                                     "address": "/sfPlayer/select_your_sample_1_to_10/sfPlayer_parameter_s_/Select_Sample",
-                                    "index": 131404,
+                                    "index": 65860,
                                     "meta": [
                                         {
                                             "style": "menu{-1-:1;-2-:2;-3-:3;-4-:4;-5-:5;-6-:6;-7-:7;-8-:8;-9-:9;-10-:10}"
@@ -456,10 +442,10 @@
                                 {
                                     "type": "hslider",
                                     "label": "fade_out",
-                                    "varname": "fHslider6",
+                                    "varname": "fHslider4",
                                     "shortname": "fade_out",
                                     "address": "/sfPlayer/select_your_sample_1_to_10/sfPlayer_parameter_s_/fade_out",
-                                    "index": 131336,
+                                    "index": 65800,
                                     "meta": [
                                         {
                                             "acc": "1 0 -10 0 10"
@@ -490,10 +476,10 @@
                         {
                             "type": "hslider",
                             "label": "v :sfPlayer parameter(s)/fade_in",
-                            "varname": "fHslider7",
+                            "varname": "fHslider5",
                             "shortname": "v_sfPlayer_parameter_s_fade_in",
                             "address": "/sfPlayer/select_your_sample_1_to_10/v_:sfPlayer_parameter_s__fade_in",
-                            "index": 131368,
+                            "index": 65824,
                             "meta": [
                                 {
                                     "acc": "1 0 -10 0 10"
@@ -522,7 +508,7 @@
                             "varname": "fCheckbox0",
                             "shortname": "ON_OFF",
                             "address": "/sfPlayer/sfPlayer/ON_OFF",
-                            "index": 4
+                            "index": 648040
                         }
                     ]
                 },
@@ -533,10 +519,10 @@
                         {
                             "type": "hslider",
                             "label": "DryWet",
-                            "varname": "fHslider5",
+                            "varname": "fHslider6",
                             "shortname": "DryWet",
                             "address": "/sfPlayer/sfPlayer_parameter_s_/DryWet",
-                            "index": 131236,
+                            "index": 66036,
                             "meta": [
                                 {
                                     "acc": "1 0 -10 0 10"
@@ -556,10 +542,10 @@
                         {
                             "type": "hslider",
                             "label": "Dry/Wet Mix",
-                            "varname": "fHslider0",
+                            "varname": "fHslider9",
                             "shortname": "Dry_Wet_Mix",
                             "address": "/sfPlayer/sfPlayer_parameter_s_/Dry_Wet_Mix",
-                            "index": 36,
+                            "index": 647996,
                             "meta": [
                                 {
                                     "1": ""
@@ -585,10 +571,10 @@
                         {
                             "type": "hslider",
                             "label": "Wah parameter",
-                            "varname": "fHslider8",
+                            "varname": "fHslider3",
                             "shortname": "Wah_parameter",
                             "address": "/sfPlayer/sfPlayer_parameter_s_/Wah_parameter",
-                            "index": 131516,
+                            "index": 65688,
                             "meta": [
                                 {
                                     "1": ""
@@ -611,10 +597,10 @@
                         {
                             "type": "hslider",
                             "label": "Low RT60",
-                            "varname": "fHslider2",
+                            "varname": "fHslider1",
                             "shortname": "Low_RT60",
                             "address": "/sfPlayer/sfPlayer_parameter_s_/Low_RT60",
-                            "index": 80,
+                            "index": 92,
                             "meta": [
                                 {
                                     "2": ""
@@ -637,10 +623,10 @@
                         {
                             "type": "hslider",
                             "label": "Mid RT60",
-                            "varname": "fHslider1",
+                            "varname": "fHslider0",
                             "shortname": "Mid_RT60",
                             "address": "/sfPlayer/sfPlayer_parameter_s_/Mid_RT60",
-                            "index": 72,
+                            "index": 88,
                             "meta": [
                                 {
                                     "3": ""
@@ -663,10 +649,10 @@
                         {
                             "type": "hslider",
                             "label": "dry_wet",
-                            "varname": "fHslider4",
+                            "varname": "fHslider2",
                             "shortname": "dry_wet",
                             "address": "/sfPlayer/sfPlayer_parameter_s_/dry_wet",
-                            "index": 131216,
+                            "index": 65672,
                             "meta": [
                                 {
                                     "acc": "2 0 -10 0 10"
@@ -686,10 +672,10 @@
                         {
                             "type": "hslider",
                             "label": "shift",
-                            "varname": "fHslider9",
+                            "varname": "fHslider7",
                             "shortname": "shift",
                             "address": "/sfPlayer/sfPlayer_parameter_s_/shift",
-                            "index": 655872,
+                            "index": 197128,
                             "meta": [
                                 {
                                     "acc": "0 0 -10 0 10"
@@ -712,10 +698,10 @@
                         {
                             "type": "hslider",
                             "label": "volume",
-                            "varname": "fHslider3",
+                            "varname": "fHslider8",
                             "shortname": "volume",
                             "address": "/sfPlayer/sfPlayer_parameter_s_/volume",
-                            "index": 131196,
+                            "index": 197156,
                             "meta": [
                                 {
                                     "acc": "1 0 -10 10 0 1"

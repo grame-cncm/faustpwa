@@ -1,10 +1,10 @@
 /******/ var __webpack_modules__ = ({
 
-/***/ "./node_modules/@shren/typed-event-emitter/dist/index.js":
+/***/ "./node_modules/@shren/typed-event-emitter/dist/index.js"
 /*!***************************************************************!*\
   !*** ./node_modules/@shren/typed-event-emitter/dist/index.js ***!
   \***************************************************************/
-/***/ ((__unused_webpack_module, exports) => {
+(__unused_webpack_module, exports) {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
@@ -114,13 +114,13 @@ exports.TypedEventEmitter = TypedEventEmitter;
 exports["default"] = TypedEventEmitter;
 //# sourceMappingURL=index.js.map
 
-/***/ }),
+/***/ },
 
-/***/ "./src/FaustUI.ts":
+/***/ "./src/FaustUI.ts"
 /*!************************!*\
   !*** ./src/FaustUI.ts ***!
   \************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -157,6 +157,22 @@ class FaustUI {
    */
   constructor(options) {
     this.componentMap = {};
+    this.handleWindowResize = () => {
+      this.resize();
+    };
+    this.handleWindowMessage = (e) => {
+      const { data, source } = e;
+      if (!data) return;
+      const { type } = data;
+      if (!type) return;
+      this.hostWindow = source;
+      if (type === "ui") {
+        this.ui = data.ui;
+      } else if (type === "param") {
+        const { path, value } = data;
+        this.paramChangeByDSP(path, value);
+      }
+    };
     /**
      * Can be overriden, called by components when its value is changed by user.
      */
@@ -168,25 +184,23 @@ class FaustUI {
     this.DOMroot = root;
     this.ui = uiIn || [];
     if (typeof listenWindowResize === "undefined" || listenWindowResize === true) {
-      window.addEventListener("resize", () => {
-        this.resize();
-      });
+      window.addEventListener("resize", this.handleWindowResize);
     }
     if (typeof listenWindowMessage === "undefined" || listenWindowMessage === true) {
-      window.addEventListener("message", (e) => {
-        const { data, source } = e;
-        if (!data) return;
-        const { type } = data;
-        if (!type) return;
-        this.hostWindow = source;
-        if (type === "ui") {
-          this.ui = data.ui;
-        } else if (type === "param") {
-          const { path, value } = data;
-          this.paramChangeByDSP(path, value);
-        }
-      });
+      window.addEventListener("message", this.handleWindowMessage);
     }
+  }
+  /**
+   * Stop listening to the window and remove the UI from the DOM root.
+   * Call it before dropping a FaustUI, or creating another one in the same root:
+   * otherwise it keeps receiving the window messages, and mounts the UIs they bring.
+   */
+  destroy() {
+    window.removeEventListener("resize", this.handleWindowResize);
+    window.removeEventListener("message", this.handleWindowMessage);
+    this.DOMroot.innerHTML = "";
+    this.componentMap = {};
+    this.faustUIRoot = void 0;
   }
   /**
    * Render the UI to DOM root
@@ -220,6 +234,16 @@ class FaustUI {
   register(path, item) {
     if (this.componentMap[path]) this.componentMap[path].push(item);
     else this.componentMap[path] = [item];
+  }
+  /**
+   * Called by groups for the components they remove, so that the DSP no longer updates them.
+   */
+  unregister(path, item) {
+    const items = this.componentMap[path];
+    if (!items) return;
+    const remaining = items.filter((i) => i !== item);
+    if (remaining.length) this.componentMap[path] = remaining;
+    else delete this.componentMap[path];
   }
   /**
    * Notify the component to change its value.
@@ -288,13 +312,13 @@ class FaustUI {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/AbstractComponent.ts":
+/***/ "./src/components/AbstractComponent.ts"
 /*!*********************************************!*\
   !*** ./src/components/AbstractComponent.ts ***!
   \*********************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -358,14 +382,11 @@ class AbstractComponent extends _shren_typed_event_emitter__WEBPACK_IMPORTED_MOD
    * set internal state and fire events for UI parts subscribed
    */
   setState(newState) {
-    let shouldUpdate = false;
     for (const stateKey in newState) {
       const stateValue = newState[stateKey];
-      if (stateKey in this.state && this.state[stateKey] !== stateValue) {
-        this.state[stateKey] = stateValue;
-        shouldUpdate = true;
-      } else return;
-      if (shouldUpdate) this.emit(stateKey, this.state[stateKey]);
+      if (!(stateKey in this.state) || this.state[stateKey] === stateValue) continue;
+      this.state[stateKey] = stateValue;
+      this.emit(stateKey, this.state[stateKey]);
     }
   }
   /**
@@ -384,13 +405,13 @@ class AbstractComponent extends _shren_typed_event_emitter__WEBPACK_IMPORTED_MOD
 AbstractComponent.defaultProps = {};
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/AbstractItem.ts":
+/***/ "./src/components/AbstractItem.ts"
 /*!****************************************!*\
   !*** ./src/components/AbstractItem.ts ***!
   \****************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -468,6 +489,14 @@ const _AbstractItem = class _AbstractItem extends _AbstractComponent__WEBPACK_IM
     this.handleWheel = (e) => {
     };
     this.handleClick = (e) => {
+    };
+    /**
+     * Handle double-click events to reset the value to its initial state.
+     */
+    this.handleDoubleClick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.setToInitialValue();
     };
     this.handleMouseDown = (e) => {
       e.preventDefault();
@@ -547,7 +576,19 @@ const _AbstractItem = class _AbstractItem extends _AbstractComponent__WEBPACK_IM
     if (typeof min !== "number" || typeof max !== "number") return value;
     const v = Math.min(max, Math.max(min, value));
     if (!step) return v;
-    return min + Math.floor((v - min) / step) * step;
+    const steps = Math.min(Math.round((v - min) / step), (0,_utils__WEBPACK_IMPORTED_MODULE_1__.countSteps)(max - min, step));
+    return +(min + steps * step).toFixed(Math.max((0,_utils__WEBPACK_IMPORTED_MODULE_1__.decimals)(step), (0,_utils__WEBPACK_IMPORTED_MODULE_1__.decimals)(min)));
+  }
+  /**
+   * The value as displayed, with 3 decimals or more when the step is finer (0.0001)
+   * or the range smaller than 1 (a bargraph from 0 to 0.001), without trailing zeros
+   */
+  get displayValue() {
+    const { value, step, min, max } = this.state;
+    const range = max - min;
+    const rangeDecimals = range > 0 && range < 1 ? 3 - Math.floor(Math.log10(range)) : 0;
+    const fixed = value.toFixed(Math.min(10, Math.max(3, step ? (0,_utils__WEBPACK_IMPORTED_MODULE_1__.decimals)(step) : 0, rangeDecimals)));
+    return `${+fixed}`.includes("e") ? fixed.replace(/\.?0+$/, "") : `${+fixed}`;
   }
   /**
    * Use this method if you want the emitter to send value to DSP
@@ -557,6 +598,9 @@ const _AbstractItem = class _AbstractItem extends _AbstractComponent__WEBPACK_IM
     const changed = this.setState({ value });
     if (changed) this.change(value);
     return changed;
+  }
+  setToInitialValue() {
+    this.setValue(this.state.init);
   }
   /**
    * Send value to DSP
@@ -574,18 +618,21 @@ const _AbstractItem = class _AbstractItem extends _AbstractComponent__WEBPACK_IM
     for (const key in newState) {
       const stateKey = key;
       const stateValue = newState[stateKey];
+      let changed = false;
       if (stateKey === "style") {
         for (const styleKey in newState.style) {
           if (styleKey in this.state.style) {
             this.state.style[styleKey] = newState.style[styleKey];
-            shouldUpdate = true;
+            changed = true;
           }
         }
       } else if (stateKey in this.state && this.state[stateKey] !== stateValue) {
         this.state[stateKey] = stateValue;
-        shouldUpdate = true;
-      } else return false;
-      if (shouldUpdate) this.emit(stateKey, this.state[stateKey]);
+        changed = true;
+      }
+      if (!changed) continue;
+      shouldUpdate = true;
+      this.emit(stateKey, this.state[stateKey]);
     }
     return shouldUpdate;
   }
@@ -657,11 +704,11 @@ const _AbstractItem = class _AbstractItem extends _AbstractComponent__WEBPACK_IM
    */
   get stepsCount() {
     const { type, max, min, step, enums } = this.state;
-    const maxSteps = type === "enum" ? enums.length : type === "int" ? max - min : (max - min) / step;
+    const maxSteps = type === "enum" ? _AbstractItem.enumSteps(enums) : type === "int" ? max - min : (max - min) / step;
     if (step) {
-      if (type === "enum") return enums.length;
+      if (type === "enum") return _AbstractItem.enumSteps(enums);
       if (type === "int") return Math.min(Math.floor((max - min) / (Math.round(step) || 1)), maxSteps);
-      return Math.floor((max - min) / step);
+      return (0,_utils__WEBPACK_IMPORTED_MODULE_1__.countSteps)(max - min, step);
     }
     return maxSteps;
   }
@@ -672,9 +719,15 @@ const _AbstractItem = class _AbstractItem extends _AbstractComponent__WEBPACK_IM
     const { type, max, min, value, enums, scale } = this.state;
     return _AbstractItem.getDistance({ type, max, min, value, enums, scale });
   }
+  /**
+   * Number of steps between the entries of an enum, one less than its entries: `enums` is an object, it has no length
+   */
+  static enumSteps(enums) {
+    return Math.max(0, Object.keys(enums || {}).length - 1);
+  }
   static getDistance(state) {
     const { type, max, min, value, enums, scale } = state;
-    if (type === "enum") return value / (enums.length - 1);
+    if (type === "enum") return value / (_AbstractItem.enumSteps(enums) || 1);
     const v = scale === "exp" ? (0,_utils__WEBPACK_IMPORTED_MODULE_1__.normLog)(value, min, max) : scale === "log" ? (0,_utils__WEBPACK_IMPORTED_MODULE_1__.normExp)(value, min, max) : value;
     return (0,_utils__WEBPACK_IMPORTED_MODULE_1__.normalize)(v, min, max);
   }
@@ -698,6 +751,7 @@ _AbstractItem.defaultProps = {
   address: "",
   min: 0,
   max: 1,
+  init: 0,
   enums: {},
   type: "float",
   unit: "",
@@ -709,13 +763,13 @@ let AbstractItem = _AbstractItem;
 
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Button.ts":
+/***/ "./src/components/Button.ts"
 /*!**********************************!*\
   !*** ./src/components/Button.ts ***!
   \**********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -810,13 +864,13 @@ class Button extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Checkbox.ts":
+/***/ "./src/components/Checkbox.ts"
 /*!************************************!*\
   !*** ./src/components/Checkbox.ts ***!
   \************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -839,13 +893,13 @@ class Checkbox extends _Button__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Group.ts":
+/***/ "./src/components/Group.ts"
 /*!*********************************!*\
   !*** ./src/components/Group.ts ***!
   \*********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -886,6 +940,14 @@ __webpack_require__.r(__webpack_exports__);
 class Group extends _AbstractComponent__WEBPACK_IMPORTED_MODULE_0__["default"] {
   constructor() {
     super(...arguments);
+    /**
+     * Handle double-click events to reset all children's value to its initial state.
+     */
+    this.handleDoubleClick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.setToInitialValue();
+    };
     this.updateUI = () => {
       this.children = [];
       const { style, type, items, emitter, isRoot } = this.state;
@@ -910,8 +972,8 @@ class Group extends _AbstractComponent__WEBPACK_IMPORTED_MODULE_0__["default"] {
         this.tabs.innerHTML = "";
         this.tabs.style.height = `${grid}px`;
         this.tabs.style.top = `${0.25 * grid}px`;
-        this.state.items.forEach((item, i) => {
-          const label = item.label;
+        this.children.forEach((child, i) => {
+          const label = child.state.label;
           const tab = document.createElement("span");
           tab.innerText = label;
           tab.className = "faust-ui-tgroup-tab";
@@ -920,15 +982,9 @@ class Group extends _AbstractComponent__WEBPACK_IMPORTED_MODULE_0__["default"] {
           tab.style.height = `${grid - 20}px`;
           tab.style.lineHeight = `${grid - 20}px`;
           tab.addEventListener("click", () => {
-            const groups = [];
-            for (let j = 0; j < this.container.children.length; j++) {
-              const element = this.container.children[j];
-              if (j > 1) groups.push(element);
-            }
-            for (let j = 0; j < groups.length; j++) {
-              const element = groups[j];
-              element.style.visibility = i === j ? "visible" : "hidden";
-            }
+            this.children.forEach((child2, j) => {
+              child2.container.style.visibility = i === j ? "inherit" : "hidden";
+            });
             for (let j = 0; j < this.tabs.children.length; j++) {
               const e = this.tabs.children[j];
               if (i !== j) {
@@ -946,10 +1002,11 @@ class Group extends _AbstractComponent__WEBPACK_IMPORTED_MODULE_0__["default"] {
     if (!metaIn) return { metaObject };
     metaIn.forEach((m) => Object.assign(metaObject, m));
     if (metaObject.style) {
-      const enumsRegex = /\{(?:(?:'|_|-)(.+?)(?:'|_|-):([-+]?[0-9]*\.?[0-9]+);)+(?:(?:'|_|-)(.+?)(?:'|_|-):([-+]?[0-9]*\.?[0-9]+))\}/;
+      const entry = String.raw`['_\-].+?['_\-]\s*:\s*[-+]?[0-9]*\.?[0-9]+\s*`;
+      const enumsRegex = new RegExp(String.raw`\{\s*${entry}(?:;\s*${entry})*;?\s*\}`);
       const matched = metaObject.style.match(enumsRegex);
       if (matched) {
-        const itemsRegex = /(?:(?:'|_|-)(.+?)(?:'|_|-):([-+]?[0-9]*\.?[0-9]+))/g;
+        const itemsRegex = /['_\-](.+?)['_\-]\s*:\s*([-+]?[0-9]*\.?[0-9]+)\s*/g;
         const enums = {};
         let item;
         while (item = itemsRegex.exec(matched[0])) {
@@ -1003,7 +1060,8 @@ class Group extends _AbstractComponent__WEBPACK_IMPORTED_MODULE_0__["default"] {
       min: isFinite(min) ? min : 0,
       max: isFinite(max) ? max : 1,
       step: "step" in item ? +item.step : 1,
-      value: "init" in item ? +item.init || 0 : 0
+      value: "init" in item ? +item.init || 0 : 0,
+      init: "init" in item ? +item.init || 0 : 0
     };
     if (type === "button") return new _Button__WEBPACK_IMPORTED_MODULE_5__["default"](props);
     if (type === "checkbox") return new _Checkbox__WEBPACK_IMPORTED_MODULE_6__["default"](props);
@@ -1020,24 +1078,27 @@ class Group extends _AbstractComponent__WEBPACK_IMPORTED_MODULE_0__["default"] {
     if (type === "led") return new _Led__WEBPACK_IMPORTED_MODULE_10__["default"](props);
     return null;
   }
+  setToInitialValue() {
+    this.children.forEach((item) => item.setToInitialValue());
+  }
   setState(newState) {
-    let shouldUpdate = false;
     for (const key in newState) {
       const stateKey = key;
       const stateValue = newState[stateKey];
+      let changed = false;
       if (stateKey === "style") {
         for (const key2 in newState.style) {
           const styleKey = key2;
           if (styleKey in this.state.style) {
             this.state.style[styleKey] = newState.style[styleKey];
-            shouldUpdate = true;
+            changed = true;
           }
         }
       } else if (stateKey in this.state && this.state[stateKey] !== stateValue) {
         this.state[stateKey] = stateValue;
-        shouldUpdate = true;
-      } else return;
-      if (shouldUpdate) this.emit(stateKey, this.state[stateKey]);
+        changed = true;
+      }
+      if (changed) this.emit(stateKey, this.state[stateKey]);
     }
   }
   componentWillMount() {
@@ -1083,6 +1144,24 @@ class Group extends _AbstractComponent__WEBPACK_IMPORTED_MODULE_0__["default"] {
       this.label.appendChild(this.labelCanvas);
       this.container.appendChild(this.label);
     }
+    this.mountChildren();
+    return this;
+  }
+  /**
+   * Unregister the widgets of this group and of its subgroups from the emitter, before they are replaced
+   */
+  unregisterChildren() {
+    this.children.forEach((item) => {
+      var _a;
+      if (item instanceof Group) item.unregisterChildren();
+      else (_a = this.state.emitter) == null ? void 0 : _a.unregister(item.state.address, item);
+    });
+    return this;
+  }
+  /**
+   * Append the tab bar and the children after the label: the tab click handler counts on this order
+   */
+  mountChildren() {
     if (this.tabs.children.length) this.container.appendChild(this.tabs);
     this.children.forEach((item) => {
       item.mount();
@@ -1091,7 +1170,7 @@ class Group extends _AbstractComponent__WEBPACK_IMPORTED_MODULE_0__["default"] {
     return this;
   }
   componentDidMount() {
-    var _a;
+    var _a, _b;
     const handleResize = () => {
       const { grid, left, top, width, height } = this.state.style;
       if (!this.state.isRoot) this.label.style.height = `${grid * 0.3}px`;
@@ -1115,8 +1194,14 @@ class Group extends _AbstractComponent__WEBPACK_IMPORTED_MODULE_0__["default"] {
     };
     this.on("style", () => this.schedule(handleResize));
     const itemsChange = () => {
+      this.unregisterChildren();
+      this.children.forEach((item) => item.container.remove());
+      this.tabs.remove();
       this.updateUI();
       this.children.forEach((item) => item.componentWillMount());
+      this.mountChildren();
+      if (this.tabs.children.length) this.tabs.children[0].click();
+      this.children.forEach((item) => item.componentDidMount());
     };
     this.on("items", () => this.schedule(itemsChange));
     const labelChange = () => {
@@ -1125,20 +1210,21 @@ class Group extends _AbstractComponent__WEBPACK_IMPORTED_MODULE_0__["default"] {
     };
     this.on("label", () => this.schedule(labelChange));
     this.paintLabel();
-    if ((_a = this.tabs) == null ? void 0 : _a.children.length) this.tabs.children[0].click();
+    (_a = this.labelCanvas) == null ? void 0 : _a.addEventListener("dblclick", this.handleDoubleClick);
+    if ((_b = this.tabs) == null ? void 0 : _b.children.length) this.tabs.children[0].click();
     this.children.forEach((item) => item.componentDidMount());
     return this;
   }
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/HBargraph.ts":
+/***/ "./src/components/HBargraph.ts"
 /*!*************************************!*\
   !*** ./src/components/HBargraph.ts ***!
   \*************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -1239,13 +1325,13 @@ class HBargraph extends _VBargraph__WEBPACK_IMPORTED_MODULE_1__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/HSlider.ts":
+/***/ "./src/components/HSlider.ts"
 /*!***********************************!*\
   !*** ./src/components/HSlider.ts ***!
   \***********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -1303,13 +1389,13 @@ class HSlider extends _VSlider__WEBPACK_IMPORTED_MODULE_1__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Knob.ts":
+/***/ "./src/components/Knob.ts"
 /*!********************************!*\
   !*** ./src/components/Knob.ts ***!
   \********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -1432,7 +1518,7 @@ class Knob extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
     this.ctx = this.canvas.getContext("2d");
     this.inputNumber = document.createElement("input");
     this.inputNumber.type = "number";
-    this.inputNumber.value = (+this.state.value.toFixed(3)).toString();
+    this.inputNumber.value = this.displayValue;
     this.inputNumber.max = this.state.max.toString();
     this.inputNumber.min = this.state.min.toString();
     this.inputNumber.step = this.state.step.toString();
@@ -1446,13 +1532,14 @@ class Knob extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
     super.componentDidMount();
     this.input.addEventListener("change", this.handleChange);
     this.canvas.addEventListener("pointerdown", this.handlePointerDown);
+    this.canvas.addEventListener("dblclick", this.handleDoubleClick);
     this.on("style", () => {
       this.schedule(this.setStyle);
       this.schedule(this.paint);
     });
     this.on("label", () => this.schedule(this.paintLabel));
     const valueChange = () => {
-      this.inputNumber.value = (+this.state.value.toFixed(3)).toString();
+      this.inputNumber.value = this.displayValue;
       this.input.value = this.inputNumber.value + (this.state.unit || "");
     };
     this.on("value", () => {
@@ -1502,13 +1589,13 @@ class Knob extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Led.ts":
+/***/ "./src/components/Led.ts"
 /*!*******************************!*\
   !*** ./src/components/Led.ts ***!
   \*******************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -1640,13 +1727,13 @@ class Led extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Menu.ts":
+/***/ "./src/components/Menu.ts"
 /*!********************************!*\
   !*** ./src/components/Menu.ts ***!
   \********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -1750,13 +1837,13 @@ class Menu extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Nentry.ts":
+/***/ "./src/components/Nentry.ts"
 /*!**********************************!*\
   !*** ./src/components/Nentry.ts ***!
   \**********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -1818,7 +1905,7 @@ class Nentry extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
     super.componentWillMount();
     this.input = document.createElement("input");
     this.input.type = "number";
-    this.input.value = (+this.state.value.toFixed(3)).toString();
+    this.input.value = this.displayValue;
     this.input.max = this.state.max.toString();
     this.input.min = this.state.min.toString();
     this.input.step = this.state.step.toString();
@@ -1830,7 +1917,7 @@ class Nentry extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
     this.input.addEventListener("change", this.handleChange);
     this.on("style", () => this.schedule(this.setStyle));
     this.on("label", () => this.schedule(this.paintLabel));
-    const valueChange = () => this.input.value = (+this.state.value.toFixed(3)).toString();
+    const valueChange = () => this.input.value = this.displayValue;
     this.on("value", () => this.schedule(valueChange));
     const maxChange = () => this.input.max = this.state.max.toString();
     this.on("max", () => this.schedule(maxChange));
@@ -1848,13 +1935,13 @@ class Nentry extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Numerical.ts":
+/***/ "./src/components/Numerical.ts"
 /*!*************************************!*\
   !*** ./src/components/Numerical.ts ***!
   \*************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -1913,7 +2000,7 @@ class Numerical extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
     super.componentWillMount();
     this.input = document.createElement("input");
     this.input.disabled = true;
-    this.input.value = (+this.state.value.toFixed(3)).toString() + (this.state.unit || "");
+    this.input.value = this.displayValue + (this.state.unit || "");
     this.setStyle();
     return this;
   }
@@ -1921,7 +2008,7 @@ class Numerical extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
     super.componentDidMount();
     this.on("style", () => this.schedule(this.setStyle));
     this.on("label", () => this.schedule(this.paintLabel));
-    const valueChange = () => this.input.value = (+this.state.value.toFixed(3)).toString() + (this.state.unit || "");
+    const valueChange = () => this.input.value = this.displayValue + (this.state.unit || "");
     this.on("value", () => this.schedule(valueChange));
     return this;
   }
@@ -1933,13 +2020,13 @@ class Numerical extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Radio.ts":
+/***/ "./src/components/Radio.ts"
 /*!*********************************!*\
   !*** ./src/components/Radio.ts ***!
   \*********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2048,13 +2135,13 @@ class Radio extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Soundfile.ts":
+/***/ "./src/components/Soundfile.ts"
 /*!*************************************!*\
   !*** ./src/components/Soundfile.ts ***!
   \*************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2143,13 +2230,13 @@ class Soundfile extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/VBargraph.ts":
+/***/ "./src/components/VBargraph.ts"
 /*!*************************************!*\
   !*** ./src/components/VBargraph.ts ***!
   \*************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2296,7 +2383,7 @@ class VBargraph extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
     this.ctx = this.canvas.getContext("2d");
     this.input = document.createElement("input");
     this.input.disabled = true;
-    this.input.value = (+this.state.value.toFixed(3)).toString() + (this.state.unit || "");
+    this.input.value = this.displayValue + (this.state.unit || "");
     this.setStyle();
     return this;
   }
@@ -2308,7 +2395,7 @@ class VBargraph extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
       this.schedule(this.paint);
     });
     this.on("label", () => this.schedule(this.paintLabel));
-    const valueChange = () => this.input.value = (+this.state.value.toFixed(3)).toString() + (this.state.unit || "");
+    const valueChange = () => this.input.value = this.displayValue + (this.state.unit || "");
     this.on("value", () => {
       this.schedule(valueChange);
       this.schedule(this.paint);
@@ -2330,13 +2417,13 @@ class VBargraph extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/VSlider.ts":
+/***/ "./src/components/VSlider.ts"
 /*!***********************************!*\
   !*** ./src/components/VSlider.ts ***!
   \***********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2457,7 +2544,7 @@ class VSlider extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
     this.ctx = this.canvas.getContext("2d");
     this.inputNumber = document.createElement("input");
     this.inputNumber.type = "number";
-    this.inputNumber.value = (+this.state.value.toFixed(3)).toString();
+    this.inputNumber.value = this.displayValue;
     this.inputNumber.max = this.state.max.toString();
     this.inputNumber.min = this.state.min.toString();
     this.inputNumber.step = this.state.step.toString();
@@ -2471,13 +2558,14 @@ class VSlider extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
     super.componentDidMount();
     this.input.addEventListener("change", this.handleChange);
     this.canvas.addEventListener("pointerdown", this.handlePointerDown);
+    this.canvas.addEventListener("dblclick", this.handleDoubleClick);
     this.on("style", () => {
       this.schedule(this.setStyle);
       this.schedule(this.paint);
     });
     this.on("label", () => this.schedule(this.paintLabel));
     const valueChange = () => {
-      this.inputNumber.value = (+this.state.value.toFixed(3)).toString();
+      this.inputNumber.value = this.displayValue;
       this.input.value = this.inputNumber.value + (this.state.unit || "");
     };
     this.on("value", () => {
@@ -2512,11 +2600,11 @@ class VSlider extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
   }
   get stepsCount() {
     const { type, max, min, step, enums } = this.state;
-    const maxSteps = type === "enum" ? enums.length : type === "int" ? max - min : (max - min) / step;
+    const maxSteps = type === "enum" ? _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"].enumSteps(enums) : type === "int" ? max - min : (max - min) / step;
     if (step) {
-      if (type === "enum") return enums.length;
+      if (type === "enum") return _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"].enumSteps(enums);
       if (type === "int") return Math.min(Math.floor((max - min) / (Math.round(step) || 0)), maxSteps);
-      return Math.floor((max - min) / step);
+      return (0,_utils__WEBPACK_IMPORTED_MODULE_1__.countSteps)(max - min, step);
     }
     return maxSteps;
   }
@@ -2543,18 +2631,20 @@ class VSlider extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/utils.ts":
+/***/ "./src/components/utils.ts"
 /*!*********************************!*\
   !*** ./src/components/utils.ts ***!
   \*********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   atodb: () => (/* binding */ atodb),
+/* harmony export */   countSteps: () => (/* binding */ countSteps),
 /* harmony export */   dbtoa: () => (/* binding */ dbtoa),
+/* harmony export */   decimals: () => (/* binding */ decimals),
 /* harmony export */   denormalize: () => (/* binding */ denormalize),
 /* harmony export */   fillRoundedRect: () => (/* binding */ fillRoundedRect),
 /* harmony export */   iNormExp: () => (/* binding */ iNormExp),
@@ -2566,12 +2656,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   toMIDI: () => (/* binding */ toMIDI),
 /* harmony export */   toRad: () => (/* binding */ toRad)
 /* harmony export */ });
-const toMIDI = (f) => ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][(f % 12 + 12) % 12] + Math.round(f / 12 - 2);
+const toMIDI = (f) => ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"][(f % 12 + 12) % 12] + (Math.floor(f / 12) - 2);
 const toRad = (degrees) => degrees * Math.PI / 180;
 const atodb = (a) => 20 * Math.log10(a);
 const dbtoa = (db) => 10 ** (db / 20);
 const denormalize = (x, min, max) => min + (max - min) * x;
 const normalize = (x, min, max) => (x - min) / (max - min) || 0;
+const countSteps = (x, step) => Math.floor(x / step + 1e-9);
+const decimals = (x) => {
+  const [mantissa, exponent] = x.toExponential().split("e");
+  return Math.max(0, (mantissa.split(".")[1] || "").length - +exponent);
+};
 const normLog = (x, min, max) => {
   const normalized = normalize(x, min, max);
   const logMin = Math.log(Math.max(Number.EPSILON, min));
@@ -2626,13 +2721,13 @@ const fillRoundedRect = (ctx, x, y, width, height, radius) => {
 };
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/instantiate.ts":
+/***/ "./src/instantiate.ts"
 /*!****************************!*\
   !*** ./src/instantiate.ts ***!
   \****************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2665,13 +2760,13 @@ const instantiate = () => {
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (instantiate);
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/AbstractGroup.ts":
+/***/ "./src/layout/AbstractGroup.ts"
 /*!*************************************!*\
   !*** ./src/layout/AbstractGroup.ts ***!
   \*************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2725,13 +2820,13 @@ let AbstractGroup = _AbstractGroup;
 
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/AbstractInputItem.ts":
+/***/ "./src/layout/AbstractInputItem.ts"
 /*!*****************************************!*\
   !*** ./src/layout/AbstractInputItem.ts ***!
   \*****************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2748,13 +2843,13 @@ class AbstractInputItem extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["defa
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/AbstractItem.ts":
+/***/ "./src/layout/AbstractItem.ts"
 /*!************************************!*\
   !*** ./src/layout/AbstractItem.ts ***!
   \************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2778,13 +2873,13 @@ class AbstractItem {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/AbstractOutputItem.ts":
+/***/ "./src/layout/AbstractOutputItem.ts"
 /*!******************************************!*\
   !*** ./src/layout/AbstractOutputItem.ts ***!
   \******************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2796,13 +2891,13 @@ class AbstractOutputItem extends _AbstractItem__WEBPACK_IMPORTED_MODULE_0__["def
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/Button.ts":
+/***/ "./src/layout/Button.ts"
 /*!******************************!*\
   !*** ./src/layout/Button.ts ***!
   \******************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2823,13 +2918,13 @@ class Button extends _AbstractInputItem__WEBPACK_IMPORTED_MODULE_0__["default"] 
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/Checkbox.ts":
+/***/ "./src/layout/Checkbox.ts"
 /*!********************************!*\
   !*** ./src/layout/Checkbox.ts ***!
   \********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2850,13 +2945,13 @@ class Checkbox extends _AbstractInputItem__WEBPACK_IMPORTED_MODULE_0__["default"
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/HBargraph.ts":
+/***/ "./src/layout/HBargraph.ts"
 /*!*********************************!*\
   !*** ./src/layout/HBargraph.ts ***!
   \*********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2877,13 +2972,13 @@ class HBargraph extends _AbstractOutputItem__WEBPACK_IMPORTED_MODULE_0__["defaul
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/HGroup.ts":
+/***/ "./src/layout/HGroup.ts"
 /*!******************************!*\
   !*** ./src/layout/HGroup.ts ***!
   \******************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2941,13 +3036,13 @@ class HGroup extends _AbstractGroup__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/HSlider.ts":
+/***/ "./src/layout/HSlider.ts"
 /*!*******************************!*\
   !*** ./src/layout/HSlider.ts ***!
   \*******************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2968,13 +3063,13 @@ class HSlider extends _AbstractInputItem__WEBPACK_IMPORTED_MODULE_0__["default"]
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/Knob.ts":
+/***/ "./src/layout/Knob.ts"
 /*!****************************!*\
   !*** ./src/layout/Knob.ts ***!
   \****************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -2995,13 +3090,13 @@ class Knob extends _AbstractInputItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/Layout.ts":
+/***/ "./src/layout/Layout.ts"
 /*!******************************!*\
   !*** ./src/layout/Layout.ts ***!
   \******************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3113,13 +3208,13 @@ class Layout {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/Led.ts":
+/***/ "./src/layout/Led.ts"
 /*!***************************!*\
   !*** ./src/layout/Led.ts ***!
   \***************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3140,13 +3235,13 @@ class Led extends _AbstractOutputItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/Menu.ts":
+/***/ "./src/layout/Menu.ts"
 /*!****************************!*\
   !*** ./src/layout/Menu.ts ***!
   \****************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3167,13 +3262,13 @@ class Menu extends _AbstractInputItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/Nentry.ts":
+/***/ "./src/layout/Nentry.ts"
 /*!******************************!*\
   !*** ./src/layout/Nentry.ts ***!
   \******************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3194,13 +3289,13 @@ class Nentry extends _AbstractInputItem__WEBPACK_IMPORTED_MODULE_0__["default"] 
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/Numerical.ts":
+/***/ "./src/layout/Numerical.ts"
 /*!*********************************!*\
   !*** ./src/layout/Numerical.ts ***!
   \*********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3221,13 +3316,13 @@ class Numerical extends _AbstractOutputItem__WEBPACK_IMPORTED_MODULE_0__["defaul
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/Radio.ts":
+/***/ "./src/layout/Radio.ts"
 /*!*****************************!*\
   !*** ./src/layout/Radio.ts ***!
   \*****************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3249,13 +3344,13 @@ class Radio extends _AbstractInputItem__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/Soundfile.ts":
+/***/ "./src/layout/Soundfile.ts"
 /*!*********************************!*\
   !*** ./src/layout/Soundfile.ts ***!
   \*********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3276,13 +3371,13 @@ class Soundfile extends _AbstractInputItem__WEBPACK_IMPORTED_MODULE_0__["default
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/TGroup.ts":
+/***/ "./src/layout/TGroup.ts"
 /*!******************************!*\
   !*** ./src/layout/TGroup.ts ***!
   \******************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3295,7 +3390,7 @@ const _TGroup = class _TGroup extends _AbstractGroup__WEBPACK_IMPORTED_MODULE_0_
     this.items.forEach((item) => {
       item.adjust();
       this.layout.width = Math.max(this.layout.width, item.layout.width + 2 * _AbstractGroup__WEBPACK_IMPORTED_MODULE_0__["default"].padding);
-      this.layout.height = Math.max(this.layout.height, item.layout.height + 2 * _AbstractGroup__WEBPACK_IMPORTED_MODULE_0__["default"].padding + _TGroup.labelHeight);
+      this.layout.height = Math.max(this.layout.height, item.layout.height + 2 * _AbstractGroup__WEBPACK_IMPORTED_MODULE_0__["default"].padding + (this.isRoot ? 0 : _AbstractGroup__WEBPACK_IMPORTED_MODULE_0__["default"].labelHeight));
     });
     const tabsCount = this.items.length;
     this.layout.width = Math.max(this.layout.width, tabsCount * _TGroup.tabLayout.width);
@@ -3310,6 +3405,8 @@ const _TGroup = class _TGroup extends _AbstractGroup__WEBPACK_IMPORTED_MODULE_0_
       let dX$ = 0;
       if (item.layout.sizing === "both" || item.layout.sizing === "horizontal") dX$ = this.layout.width - 2 * _AbstractGroup__WEBPACK_IMPORTED_MODULE_0__["default"].padding - item.layout.width;
       if (item.layout.sizing === "both" || item.layout.sizing === "vertical") dY$ = this.layout.height - 2 * _AbstractGroup__WEBPACK_IMPORTED_MODULE_0__["default"].padding - (this.isRoot ? 0 : _AbstractGroup__WEBPACK_IMPORTED_MODULE_0__["default"].labelHeight) - (tabsCount ? _TGroup.tabLayout.height : 0) - item.layout.height;
+      item.layout.width += dX$;
+      item.layout.height += dY$;
       item.expand(dX$, dY$);
     });
     return this;
@@ -3336,13 +3433,13 @@ let TGroup = _TGroup;
 
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/VBargraph.ts":
+/***/ "./src/layout/VBargraph.ts"
 /*!*********************************!*\
   !*** ./src/layout/VBargraph.ts ***!
   \*********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3363,13 +3460,13 @@ class VBargraph extends _AbstractOutputItem__WEBPACK_IMPORTED_MODULE_0__["defaul
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/VGroup.ts":
+/***/ "./src/layout/VGroup.ts"
 /*!******************************!*\
   !*** ./src/layout/VGroup.ts ***!
   \******************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3427,13 +3524,13 @@ class VGroup extends _AbstractGroup__WEBPACK_IMPORTED_MODULE_0__["default"] {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/layout/VSlider.ts":
+/***/ "./src/layout/VSlider.ts"
 /*!*******************************!*\
   !*** ./src/layout/VSlider.ts ***!
   \*******************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -3454,220 +3551,226 @@ class VSlider extends _AbstractInputItem__WEBPACK_IMPORTED_MODULE_0__["default"]
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Base.scss":
+/***/ "./src/components/Base.scss"
 /*!**********************************!*\
   !*** ./src/components/Base.scss ***!
   \**********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Button.scss":
+/***/ "./src/components/Button.scss"
 /*!************************************!*\
   !*** ./src/components/Button.scss ***!
   \************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Checkbox.scss":
+/***/ "./src/components/Checkbox.scss"
 /*!**************************************!*\
   !*** ./src/components/Checkbox.scss ***!
   \**************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Group.scss":
+/***/ "./src/components/Group.scss"
 /*!***********************************!*\
   !*** ./src/components/Group.scss ***!
   \***********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/HBargraph.scss":
+/***/ "./src/components/HBargraph.scss"
 /*!***************************************!*\
   !*** ./src/components/HBargraph.scss ***!
   \***************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/HSlider.scss":
+/***/ "./src/components/HSlider.scss"
 /*!*************************************!*\
   !*** ./src/components/HSlider.scss ***!
   \*************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Knob.scss":
+/***/ "./src/components/Knob.scss"
 /*!**********************************!*\
   !*** ./src/components/Knob.scss ***!
   \**********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Led.scss":
+/***/ "./src/components/Led.scss"
 /*!*********************************!*\
   !*** ./src/components/Led.scss ***!
   \*********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Menu.scss":
+/***/ "./src/components/Menu.scss"
 /*!**********************************!*\
   !*** ./src/components/Menu.scss ***!
   \**********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Nentry.scss":
+/***/ "./src/components/Nentry.scss"
 /*!************************************!*\
   !*** ./src/components/Nentry.scss ***!
   \************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Numerical.scss":
+/***/ "./src/components/Numerical.scss"
 /*!***************************************!*\
   !*** ./src/components/Numerical.scss ***!
   \***************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Radio.scss":
+/***/ "./src/components/Radio.scss"
 /*!***********************************!*\
   !*** ./src/components/Radio.scss ***!
   \***********************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/Soundfile.scss":
+/***/ "./src/components/Soundfile.scss"
 /*!***************************************!*\
   !*** ./src/components/Soundfile.scss ***!
   \***************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/VBargraph.scss":
+/***/ "./src/components/VBargraph.scss"
 /*!***************************************!*\
   !*** ./src/components/VBargraph.scss ***!
   \***************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/components/VSlider.scss":
+/***/ "./src/components/VSlider.scss"
 /*!*************************************!*\
   !*** ./src/components/VSlider.scss ***!
   \*************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ }),
+/***/ },
 
-/***/ "./src/index.scss":
+/***/ "./src/index.scss"
 /*!************************!*\
   !*** ./src/index.scss ***!
   \************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 // extracted by mini-css-extract-plugin
 
 
-/***/ })
+/***/ }
 
 /******/ });
 /************************************************************************/
 /******/ // The module cache
-/******/ var __webpack_module_cache__ = {};
+/******/ const __webpack_module_cache__ = {};
 /******/ 
 /******/ // The require function
 /******/ function __webpack_require__(moduleId) {
 /******/ 	// Check if module is in cache
-/******/ 	var cachedModule = __webpack_module_cache__[moduleId];
+/******/ 	const cachedModule = __webpack_module_cache__[moduleId];
 /******/ 	if (cachedModule !== undefined) {
 /******/ 		return cachedModule.exports;
 /******/ 	}
 /******/ 	// Create a new module (and put it into the cache)
-/******/ 	var module = __webpack_module_cache__[moduleId] = {
+/******/ 	const module = __webpack_module_cache__[moduleId] = {
 /******/ 		// no module.id needed
 /******/ 		// no module.loaded needed
 /******/ 		exports: {}
 /******/ 	};
 /******/ 
 /******/ 	// Execute the module function
+/******/ 	if (!(moduleId in __webpack_modules__)) {
+/******/ 		delete __webpack_module_cache__[moduleId];
+/******/ 		const e = new Error("Cannot find module '" + moduleId + "'");
+/******/ 		e.code = 'MODULE_NOT_FOUND';
+/******/ 		throw e;
+/******/ 	}
 /******/ 	__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
 /******/ 
 /******/ 	// Return the exports of the module
@@ -3676,35 +3779,27 @@ __webpack_require__.r(__webpack_exports__);
 /******/ 
 /************************************************************************/
 /******/ /* webpack/runtime/define property getters */
-/******/ (() => {
-/******/ 	// define getter functions for harmony exports
-/******/ 	__webpack_require__.d = (exports, definition) => {
-/******/ 		for(var key in definition) {
-/******/ 			if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 				Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
-/******/ 			}
+/******/ // define getter/value functions for harmony exports
+/******/ __webpack_require__.d = (exports, definition) => {
+/******/ 	for(var key in definition) {
+/******/ 		if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
+/******/ 			Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
 /******/ 		}
-/******/ 	};
-/******/ })();
+/******/ 	}
+/******/ };
 /******/ 
 /******/ /* webpack/runtime/hasOwnProperty shorthand */
-/******/ (() => {
-/******/ 	__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
-/******/ })();
+/******/ __webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop));
 /******/ 
 /******/ /* webpack/runtime/make namespace object */
-/******/ (() => {
-/******/ 	// define __esModule on exports
-/******/ 	__webpack_require__.r = (exports) => {
-/******/ 		if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
-/******/ 			Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-/******/ 		}
-/******/ 		Object.defineProperty(exports, '__esModule', { value: true });
-/******/ 	};
-/******/ })();
+/******/ // define __esModule on exports
+/******/ __webpack_require__.r = (exports) => {
+/******/ 	Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
+/******/ 	Object.defineProperty(exports, '__esModule', { value: true });
+/******/ };
 /******/ 
 /************************************************************************/
-var __webpack_exports__ = {};
+let __webpack_exports__ = {};
 // This entry needs to be wrapped in an IIFE because it needs to be isolated against other modules in the chunk.
 (() => {
 /*!**********************!*\
@@ -3722,8 +3817,8 @@ __webpack_require__.r(__webpack_exports__);
 
 })();
 
-var __webpack_exports__FaustUI = __webpack_exports__.FaustUI;
-var __webpack_exports__instantiate = __webpack_exports__.instantiate;
+const __webpack_exports__FaustUI = __webpack_exports__.FaustUI;
+const __webpack_exports__instantiate = __webpack_exports__.instantiate;
 export { __webpack_exports__FaustUI as FaustUI, __webpack_exports__instantiate as instantiate };
 
 //# sourceMappingURL=index.js.map

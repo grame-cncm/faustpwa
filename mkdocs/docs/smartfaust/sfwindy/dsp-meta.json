@@ -1,16 +1,17 @@
 {
     "name": "sfWindy",
     "filename": "sfWindy.dsp",
-    "version": "2.81.10",
-    "compile_options": "-lang wasm-i -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
+    "version": "2.95.5",
+    "compile_options": "-lang wasm-i -fpga-mem-th 4 -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
     "include_pathnames": [
+        "/faust/user/inc0",
+        "/share/faust",
         "/share/faust",
         "/usr/local/share/faust",
         "/usr/share/faust",
         "."
     ],
-    "size": 216,
-    "code": "uGVLATQ5Hw==",
+    "size": 220,
     "inputs": 0,
     "outputs": 2,
     "meta": [
@@ -18,7 +19,7 @@
             "analyzers_lib_name": "Faust Analyzer Library"
         },
         {
-            "analyzers_lib_version": "1.3.0"
+            "analyzers_lib_version": "1.6.5"
         },
         {
             "author": "Christophe Lebreton"
@@ -27,7 +28,7 @@
             "basics_lib_name": "Faust Basic Element Library"
         },
         {
-            "basics_lib_version": "1.22.0"
+            "basics_lib_version": "1.23.10"
         },
         {
             "compile_options": "-single -scal -e ../sfWindy.dsp -o sfWindy.dsp"
@@ -39,13 +40,10 @@
             "filename": "sfWindy.dsp"
         },
         {
-            "filters_lib_allpassnnlt_author": "Julius O. Smith III"
+            "filters_lib__tanhalf_author": "Julius O. Smith III"
         },
         {
-            "filters_lib_allpassnnlt_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_allpassnnlt_license": "MIT-style STK-4.3 license"
+            "filters_lib__tanhalf_license": "MIT"
         },
         {
             "filters_lib_dcblockerat_author": "Julius O. Smith III"
@@ -54,7 +52,7 @@
             "filters_lib_dcblockerat_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_dcblockerat_license": "MIT-style STK-4.3 license"
+            "filters_lib_dcblockerat_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_fir_author": "Julius O. Smith III"
@@ -63,7 +61,7 @@
             "filters_lib_fir_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_fir_license": "MIT-style STK-4.3 license"
+            "filters_lib_fir_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_iir_author": "Julius O. Smith III"
@@ -72,13 +70,16 @@
             "filters_lib_iir_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_iir_license": "MIT-style STK-4.3 license"
-        },
-        {
-            "filters_lib_lowpass0_highpass1": "MIT-style STK-4.3 license"
+            "filters_lib_iir_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_lowpass0_highpass1_author": "Julius O. Smith III"
+        },
+        {
+            "filters_lib_lowpass0_highpass1_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
+        },
+        {
+            "filters_lib_lowpass0_highpass1_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_lowpass_author": "Julius O. Smith III"
@@ -87,7 +88,7 @@
             "filters_lib_lowpass_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_lowpass_license": "MIT-style STK-4.3 license"
+            "filters_lib_lowpass_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_name": "Faust Filters Library"
@@ -99,16 +100,7 @@
             "filters_lib_pole_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_pole_license": "MIT-style STK-4.3 license"
-        },
-        {
-            "filters_lib_tf1_author": "Julius O. Smith III"
-        },
-        {
-            "filters_lib_tf1_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_tf1_license": "MIT-style STK-4.3 license"
+            "filters_lib_pole_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_tf1s_author": "Julius O. Smith III"
@@ -117,25 +109,7 @@
             "filters_lib_tf1s_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_tf1s_license": "MIT-style STK-4.3 license"
-        },
-        {
-            "filters_lib_tf2_author": "Julius O. Smith III"
-        },
-        {
-            "filters_lib_tf2_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_tf2_license": "MIT-style STK-4.3 license"
-        },
-        {
-            "filters_lib_tf2np_author": "Julius O. Smith III"
-        },
-        {
-            "filters_lib_tf2np_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
-        },
-        {
-            "filters_lib_tf2np_license": "MIT-style STK-4.3 license"
+            "filters_lib_tf1s_license": "LicenseRef-STK-4.3"
         },
         {
             "filters_lib_tf2s_author": "Julius O. Smith III"
@@ -144,10 +118,19 @@
             "filters_lib_tf2s_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_tf2s_license": "MIT-style STK-4.3 license"
+            "filters_lib_tf2s_license": "LicenseRef-STK-4.3"
         },
         {
-            "filters_lib_version": "1.7.1"
+            "filters_lib_tf2snp_author": "Julius O. Smith III"
+        },
+        {
+            "filters_lib_tf2snp_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
+        },
+        {
+            "filters_lib_tf2snp_license": "LicenseRef-STK-4.3"
+        },
+        {
+            "filters_lib_version": "1.13.7"
         },
         {
             "filters_lib_zero_author": "Julius O. Smith III"
@@ -156,7 +139,7 @@
             "filters_lib_zero_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "filters_lib_zero_license": "MIT-style STK-4.3 license"
+            "filters_lib_zero_license": "LicenseRef-STK-4.3"
         },
         {
             "library_path0": "/usr/local/share/faust/stdfaust.lib"
@@ -171,19 +154,22 @@
             "library_path3": "/usr/local/share/faust/maths.lib"
         },
         {
-            "library_path4": "/usr/local/share/faust/platform.lib"
+            "library_path4": "/usr/local/share/faust/motion.lib"
         },
         {
-            "library_path5": "/usr/local/share/faust/analyzers.lib"
+            "library_path5": "/usr/local/share/faust/platform.lib"
         },
         {
-            "library_path6": "/usr/local/share/faust/signals.lib"
+            "library_path6": "/usr/local/share/faust/analyzers.lib"
         },
         {
-            "library_path7": "/usr/local/share/faust/basics.lib"
+            "library_path7": "/usr/local/share/faust/signals.lib"
         },
         {
-            "library_path8": "/usr/local/share/faust/vaeffects.lib"
+            "library_path8": "/usr/local/share/faust/basics.lib"
+        },
+        {
+            "library_path9": "/usr/local/share/faust/vaeffects.lib"
         },
         {
             "license": "BSD"
@@ -195,13 +181,19 @@
             "maths_lib_copyright": "GRAME"
         },
         {
-            "maths_lib_license": "LGPL with exception"
+            "maths_lib_license": "LicenseRef-LGPL-2.1-or-later-with-Faust-exception"
         },
         {
             "maths_lib_name": "Faust Math Library"
         },
         {
-            "maths_lib_version": "2.9.0"
+            "maths_lib_version": "2.9.6"
+        },
+        {
+            "motion_lib_name": "Faust Motion Library"
+        },
+        {
+            "motion_lib_version": "0.10.3"
         },
         {
             "name": "sfWindy"
@@ -210,19 +202,19 @@
             "noises_lib_name": "Faust Noise Generator Library"
         },
         {
-            "noises_lib_version": "1.5.0"
+            "noises_lib_version": "1.9.3"
         },
         {
             "platform_lib_name": "Generic Platform Library"
         },
         {
-            "platform_lib_version": "1.3.0"
+            "platform_lib_version": "1.3.2"
         },
         {
-            "signals_lib_name": "Faust Signal Routing Library"
+            "signals_lib_name": "Faust Routing Library"
         },
         {
-            "signals_lib_version": "1.6.0"
+            "signals_lib_version": "1.8.3"
         },
         {
             "vaeffects_lib_moog_vcf_2b_author": "Julius O. Smith III"
@@ -231,7 +223,7 @@
             "vaeffects_lib_moog_vcf_2b_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "vaeffects_lib_moog_vcf_2b_license": "MIT-style STK-4.3 license"
+            "vaeffects_lib_moog_vcf_2b_license": "LicenseRef-STK-4.3"
         },
         {
             "vaeffects_lib_moog_vcf_2bn_author": "Julius O. Smith III"
@@ -240,7 +232,7 @@
             "vaeffects_lib_moog_vcf_2bn_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "vaeffects_lib_moog_vcf_2bn_license": "MIT-style STK-4.3 license"
+            "vaeffects_lib_moog_vcf_2bn_license": "LicenseRef-STK-4.3"
         },
         {
             "vaeffects_lib_moog_vcf_author": "Julius O. Smith III"
@@ -249,16 +241,16 @@
             "vaeffects_lib_moog_vcf_copyright": "Copyright (C) 2003-2019 by Julius O. Smith III <jos@ccrma.stanford.edu>"
         },
         {
-            "vaeffects_lib_moog_vcf_license": "MIT-style STK-4.3 license"
+            "vaeffects_lib_moog_vcf_license": "LicenseRef-STK-4.3"
         },
         {
             "vaeffects_lib_name": "Faust Virtual Analog Filter Effect Library"
         },
         {
-            "vaeffects_lib_version": "1.4.0"
+            "vaeffects_lib_version": "1.7.2"
         },
         {
-            "version": "2.81.10"
+            "version": "2.96.0"
         }
     ],
     "ui": [
@@ -276,7 +268,7 @@
                             "varname": "fCheckbox0",
                             "shortname": "ON_OFF",
                             "address": "/sfWindy/sfWindy/ON_OFF",
-                            "index": 0
+                            "index": 200
                         }
                     ]
                 },
@@ -290,7 +282,7 @@
                             "varname": "fHslider3",
                             "shortname": "envup",
                             "address": "/sfWindy/sfWindy_parameter_s_/envup",
-                            "index": 116,
+                            "index": 108,
                             "meta": [
                                 {
                                     "1": ""
@@ -316,7 +308,7 @@
                             "varname": "fHslider2",
                             "shortname": "envdown",
                             "address": "/sfWindy/sfWindy_parameter_s_/envdown",
-                            "index": 92,
+                            "index": 80,
                             "meta": [
                                 {
                                     "2": ""
@@ -342,7 +334,7 @@
                             "varname": "fVslider0",
                             "shortname": "acc_x",
                             "address": "/sfWindy/sfWindy_parameter_s_/acc_x",
-                            "index": 28,
+                            "index": 16,
                             "meta": [
                                 {
                                     "acc": "0 0 -10 0 10"
@@ -365,7 +357,7 @@
                             "varname": "fVslider1",
                             "shortname": "acc_y",
                             "address": "/sfWindy/sfWindy_parameter_s_/acc_y",
-                            "index": 48,
+                            "index": 36,
                             "meta": [
                                 {
                                     "acc": "1 0 -10 0 10"
@@ -388,7 +380,7 @@
                             "varname": "fVslider2",
                             "shortname": "acc_z",
                             "address": "/sfWindy/sfWindy_parameter_s_/acc_z",
-                            "index": 68,
+                            "index": 56,
                             "meta": [
                                 {
                                     "acc": "2 0 -10 0 10"
@@ -411,7 +403,7 @@
                             "varname": "fHslider0",
                             "shortname": "low_cut",
                             "address": "/sfWindy/sfWindy_parameter_s_/low_cut",
-                            "index": 24,
+                            "index": 12,
                             "meta": [
                                 {
                                     "freq DC filter": ""
@@ -431,7 +423,7 @@
                             "varname": "fHslider1",
                             "shortname": "threshold",
                             "address": "/sfWindy/sfWindy_parameter_s_/threshold",
-                            "index": 88,
+                            "index": 76,
                             "meta": [
                                 {
                                     "hidden": "1"

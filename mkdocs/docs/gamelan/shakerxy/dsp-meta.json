@@ -1,16 +1,17 @@
 {
     "name": "shakerxy",
     "filename": "shakerxy.dsp",
-    "version": "2.81.10",
-    "compile_options": "-lang wasm-i -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
+    "version": "2.95.5",
+    "compile_options": "-lang wasm-i -fpga-mem-th 4 -ct 1 -es 1 -mcd 16 -mdd 1024 -mdy 33 -single -ftz 2",
     "include_pathnames": [
+        "/faust/user/inc0",
+        "/share/faust",
         "/share/faust",
         "/usr/local/share/faust",
         "/usr/share/faust",
         "."
     ],
-    "size": 132,
-    "code": "mKu2",
+    "size": 144,
     "inputs": 0,
     "outputs": 2,
     "meta": [
@@ -21,7 +22,7 @@
             "basics_lib_name": "Faust Basic Element Library"
         },
         {
-            "basics_lib_version": "1.22.0"
+            "basics_lib_version": "1.23.10"
         },
         {
             "compile_options": "-single -scal -e ../shakerxy.dsp -o shakerxy.dsp"
@@ -33,7 +34,7 @@
             "envelopes_lib_copyright": "GRAME"
         },
         {
-            "envelopes_lib_license": "LGPL with exception"
+            "envelopes_lib_license": "LicenseRef-LGPL-2.1-or-later-with-Faust-exception"
         },
         {
             "envelopes_lib_name": "Faust Envelope Library"
@@ -42,16 +43,28 @@
             "envelopes_lib_smoothEnvelope_author": "Romain Michon"
         },
         {
-            "envelopes_lib_version": "1.3.0"
+            "envelopes_lib_version": "1.3.5"
         },
         {
             "filename": "shakerxy.dsp"
         },
         {
+            "interpolators_lib_int_part_author": "Stéphane Letz"
+        },
+        {
+            "interpolators_lib_int_part_license": "MIT"
+        },
+        {
             "interpolators_lib_name": "Faust Interpolator Library"
         },
         {
-            "interpolators_lib_version": "1.4.0"
+            "interpolators_lib_raise_modulo_author": "Stéphane Letz"
+        },
+        {
+            "interpolators_lib_raise_modulo_license": "MIT"
+        },
+        {
+            "interpolators_lib_version": "1.7.0"
         },
         {
             "library_path0": "/usr/local/share/faust/stdfaust.lib"
@@ -84,13 +97,13 @@
             "maths_lib_copyright": "GRAME"
         },
         {
-            "maths_lib_license": "LGPL with exception"
+            "maths_lib_license": "LicenseRef-LGPL-2.1-or-later-with-Faust-exception"
         },
         {
             "maths_lib_name": "Faust Math Library"
         },
         {
-            "maths_lib_version": "2.9.0"
+            "maths_lib_version": "2.9.6"
         },
         {
             "name": "shakerxy"
@@ -99,13 +112,13 @@
             "platform_lib_name": "Generic Platform Library"
         },
         {
-            "platform_lib_version": "1.3.0"
+            "platform_lib_version": "1.3.2"
         },
         {
-            "signals_lib_name": "Faust Signal Routing Library"
+            "signals_lib_name": "Faust Routing Library"
         },
         {
-            "signals_lib_version": "1.6.0"
+            "signals_lib_version": "1.8.3"
         },
         {
             "soundfiles": "https://raw.githubusercontent.com/grame-cncm/GameLAN/master/shakerxy"
@@ -114,10 +127,10 @@
             "soundfiles_lib_name": "Faust Soundfile Library"
         },
         {
-            "soundfiles_lib_version": "1.7.0"
+            "soundfiles_lib_version": "1.7.3"
         },
         {
-            "version": "2.81.10"
+            "version": "2.96.0"
         }
     ],
     "ui": [
@@ -146,10 +159,10 @@
                 {
                     "type": "hslider",
                     "label": "X",
-                    "varname": "fHslider0",
+                    "varname": "fHslider1",
                     "shortname": "X",
                     "address": "/shakerxy/X",
-                    "index": 36,
+                    "index": 52,
                     "meta": [
                         {
                             "acc": "0 0 -13 0 13"
@@ -169,7 +182,7 @@
                     "varname": "fHslider2",
                     "shortname": "Y",
                     "address": "/shakerxy/Y",
-                    "index": 88,
+                    "index": 108,
                     "meta": [
                         {
                             "acc": "1 0 -14 0 14"
@@ -199,10 +212,10 @@
                 {
                     "type": "hslider",
                     "label": "Shakers",
-                    "varname": "fHslider1",
+                    "varname": "fHslider0",
                     "shortname": "Shakers",
                     "address": "/shakerxy/Shakers",
-                    "index": 64,
+                    "index": 12,
                     "meta": [
                         {
                             "1": ""
